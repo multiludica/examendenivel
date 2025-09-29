@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen de Nivel - Cuentos y Letras</title>
+<style>
+       * {
+           margin: 0;
+           padding: 0;
+           box-sizing: border-box;
+       }
+       body {
+           font-family: 'Comic Sans MS', cursive, sans-serif;
+           background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+           min-height: 100vh;
+           padding: 20px;
+       }
+       .container {
+           max-width: 1200px;
+           margin: 0 auto;
+           background: white;
+           border-radius: 25px;
+           box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+           overflow: hidden;
+       }
+       .header {
+           background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+           padding: 30px;
+           text-align: center;
+           color: white;
+       }
+       .header h1 {
+           font-size: 2.5rem;
+           margin-bottom: 10px;
+           text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+       }
+       .main-content {
+           padding: 40px;
+       }
+       .game-selector {
+           display: grid;
+           grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+           gap: 30px;
+           margin-bottom: 40px;
+       }
+       .game-card {
+           background: linear-gradient(135deg, #667eea, #764ba2);
+           border-radius: 20px;
+           padding: 40px;
+           text-align: center;
+           color: white;
+           cursor: pointer;
+           transition: transform 0.3s ease, box-shadow 0.3s ease;
+           border: none;
+           font-family: inherit;
+       }
+       .game-card:hover {
+           transform: translateY(-10px) scale(1.02);
+           box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+       }
+       .game-card.story {
+           background: linear-gradient(135deg, #ffecd2, #fcb69f);
+           color: #8b4513;
+       }
+       .game-card.lottery {
+           background: linear-gradient(135deg, #a8edea, #fed6e3);
+           color: #2c3e50;
+       }
+       .game-icon {
+           font-size: 4rem;
+           margin-bottom: 20px;
+           animation: bounce 2s infinite;
+       }
+       .game-title {
+           font-size: 1.8rem;
+           margin-bottom: 15px;
+           font-weight: bold;
+       }
+       .game-description {
+           font-size: 1.1rem;
+           opacity: 0.9;
+       }
+       /* Juego de Cuento Incompleto */
+       .story-game {
+           display: none;
+       }
+       .story-container {
+           background: linear-gradient(135deg, #ffecd2, #fcb69f);
+           border-radius: 20px;
+           padding: 30px;
+           margin: 20px 0;
+           text-align: center;
+       }
+       .story-image {
+           width: 200px;
+           height: 200px;
+           background: white;
+           border-radius: 15px;
+           margin: 20px auto;
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           font-size: 8rem;
+           box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+           animation: pulse 3s infinite;
+       }
+       .story-text {
+           background: white;
+           padding: 25px;
+           border-radius: 15px;
+           margin: 20px 0;
+           font-size: 1.4rem;
+           line-height: 1.8;
+           color: #2c3e50;
+           box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+       }
+       .story-blank {
+           display: inline-block;
+           background: #fff3cd;
+           border: 3px dashed #ffc107;
+           padding: 5px 15px;
+           margin: 0 5px;
+           border-radius: 10px;
+           font-weight: bold;
+           color: #856404;
+           min-width: 80px;
+           text-align: center;
+       }
+       .word-options {
+           display: grid;
+           grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+           gap: 15px;
+           margin: 25px 0;
+       }
+       .word-option {
+           background: linear-gradient(45deg, #ff6b6b, #feca57);
+           color: white;
+           border: none;
+           border-radius: 15px;
+           padding: 15px 20px;
+           font-size: 1.2rem;
+           font-weight: bold;
+           cursor: pointer;
+           transition: all 0.3s ease;
+           font-family: inherit;
+           box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+       }
+       .word-option:hover {
+           transform: translateY(-3px) scale(1.05);
+           box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+       }
+       .word-option.selected {
+           background: linear-gradient(45deg, #28a745, #20c997);
+           transform: scale(1.1);
+       }
+       .word-option.correct {
+           background: linear-gradient(45deg, #28a745, #20c997);
+           animation: celebration 0.6s ease;
+       }
+       .word-option.incorrect {
+           background: linear-gradient(45deg, #dc3545, #c82333);
+           animation: shake 0.5s ease;
+       }
+       /* Juego de Lotería de Letras */
+       .lottery-game {
+           display: none;
+       }
+       .lottery-layout {
+           display: grid;
+           grid-template-columns: 1fr 1fr;
+           gap: 30px;
+           margin: 30px 0;
+       }
+       .lottery-caller {
+           background: linear-gradient(135deg, #a8edea, #fed6e3);
+           border-radius: 20px;
+           padding: 30px;
+           text-align: center;
+       }
+       .called-letter {
+           width: 150px;
+           height: 150px;
+           background: white;
+           border-radius: 20px;
+           margin: 20px auto;
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           font-size: 6rem;
+           font-weight: bold;
+           color: #2c3e50;
+           box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+           animation: letterPop 0.5s ease;
+       }
+       .lottery-board {
+           background: white;
+           border-radius: 20px;
+           padding: 25px;
+           box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+       }
+       .board-grid {
+           display: grid;
+           grid-template-columns: repeat(4, 1fr);
+           gap: 15px;
+           margin: 20px 0;
+       }
+       .letter-cell {
+           aspect-ratio: 1;
+           background: linear-gradient(45deg, #667eea, #764ba2);
+           color: white;
+           border-radius: 15px;
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           font-size: 2.5rem;
+           font-weight: bold;
+           cursor: pointer;
+           transition: all 0.3s ease;
+           box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+       }
+       .letter-cell:hover {
+           transform: scale(1.1);
+           box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+       }
+       .letter-cell.found {
+           background: linear-gradient(45deg, #28a745, #20c997);
+           animation: found 0.8s ease;
+       }
+       .letter-cell.wrong {
+           animation: shake 0.5s ease;
+       }
+       .controls {
+           display: flex;
+           justify-content: center;
+           gap: 20px;
+           margin: 30px 0;
+           flex-wrap: wrap;
+       }
+       .btn {
+           background: linear-gradient(45deg, #667eea, #764ba2);
+           color: white;
+           border: none;
+           border-radius: 25px;
+           padding: 15px 30px;
+           font-size: 1.1rem;
+           font-weight: bold;
+           cursor: pointer;
+           transition: all 0.3s ease;
+           font-family: inherit;
+           box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+       }
+       .btn:hover {
+           transform: translateY(-3px);
+           box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+       }
+       .btn.back {
+           background: linear-gradient(45deg, #6c757d, #495057);
+       }
+       .btn.success {
+           background: linear-gradient(45deg, #28a745, #20c997);
+       }
+       .btn.primary {
+           background: linear-gradient(45deg, #007bff, #0056b3);
+       }
+       .score-display {
+           text-align: center;
+           font-size: 1.5rem;
+           color: #2c3e50;
+           margin: 20px 0;
+           background: #f8f9fa;
+           padding: 20px;
+           border-radius: 15px;
+           box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+       }
+       .progress-stars {
+           display: flex;
+           justify-content: center;
+           gap: 10px;
+           margin: 20px 0;
+       }
+       .star {
+           font-size: 2rem;
+           color: #ffc107;
+           transition: all 0.3s ease;
+       }
+       .star.earned {
+           animation: starEarn 0.8s ease;
+       }
+       .celebration {
+           display: none;
+           position: fixed;
+           top: 0;
+           left: 0;
+           width: 100%;
+           height: 100%;
+           background: rgba(0,0,0,0.8);
+           z-index: 1000;
+           justify-content: center;
+           align-items: center;
+       }
+       .celebration-content {
+           background: white;
+           padding: 50px;
+           border-radius: 25px;
+           text-align: center;
+           animation: bounce 0.5s ease;
+           box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+       }
+       .celebration-content h2 {
+           color: #28a745;
+           margin-bottom: 20px;
+           font-size: 2.5rem;
+       }
+       .celebration-content p {
+           color: #6c757d;
+           font-size: 1.3rem;
+           margin-bottom: 30px;
+       }
+       /* Animaciones */
+       @keyframes bounce {
+           0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+           40% { transform: translateY(-20px); }
+           60% { transform: translateY(-10px); }
+       }
+       @keyframes pulse {
+           0% { transform: scale(1); }
+           50% { transform: scale(1.05); }
+           100% { transform: scale(1); }
+       }
+       @keyframes celebration {
+           0% { transform: scale(1); }
+           50% { transform: scale(1.2) rotate(5deg); }
+           100% { transform: scale(1); }
+       }
+       @keyframes shake {
+           0%, 100% { transform: translateX(0); }
+           25% { transform: translateX(-5px); }
+           75% { transform: translateX(5px); }
+       }
+       @keyframes letterPop {
+           0% { transform: scale(0); }
+           50% { transform: scale(1.2); }
+           100% { transform: scale(1); }
+       }
+       @keyframes found {
+           0% { transform: scale(1); }
+           50% { transform: scale(1.3) rotate(10deg); }
+           100% { transform: scale(1); }
+       }
+       @keyframes starEarn {
+           0% { transform: scale(0) rotate(0deg); }
+           50% { transform: scale(1.5) rotate(180deg); }
+           100% { transform: scale(1) rotate(360deg); }
+       }
+       @media (max-width: 768px) {
+           .main-content {
+               padding: 20px;
+           }
+           .lottery-layout {
+               grid-template-columns: 1fr;
+           }
+           .story-text {
+               font-size: 1.2rem;
+           }
+           .called-letter {
+               width: 120px;
+               height: 120px;
+               font-size: 4rem;
+           }
+           .letter-cell {
+               font-size: 2rem;
+           }
+       }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+<h1>📖 Examen de Nivel Preescolar 📖</h1>
+<p>Evalúa el nivel de aprendizaje de tu hijo de 4 a 6 años</p>
+</div>
+<div class="main-content">
+<!-- Selector de Exámenes -->
+<div id="game-selection">
+<div class="game-selector">
+<button class="game-card story" onclick="startStoryGame()">
+<div class="game-icon">📚✨</div>
+<div class="game-title">Cuento Incompleto</div>
+<div class="game-description">Evalúa comprensión lectora y vocabulario</div>
+</button>
+<button class="game-card lottery" onclick="startLotteryGame()">
+<div class="game-icon">🎲🔤</div>
+<div class="game-title">Lotería de Letras</div>
+<div class="game-description">Evalúa reconocimiento de letras y sonidos</div>
+</button>
+</div>
+</div>
+<!-- Examen de Cuento Incompleto -->
+<div id="story-game" class="story-game">
+<h2 style="text-align: center; color: #8b4513; margin-bottom: 20px;">
+                   📚 Cuento Incompleto 📚
+</h2>
+<div class="score-display">
+<span id="story-score">Puntuación: 0</span> |
+<span id="story-level">Cuento: 1/5</span>
+<div class="progress-stars" id="story-stars">
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+</div>
+</div>
+<div class="story-container">
+<div id="story-image" class="story-image">🐻</div>
+<div id="story-text" class="story-text">
+                       Había una vez un pequeño <span class="story-blank" id="blank1">_____</span>
+                       que vivía en el <span class="story-blank" id="blank2">_____</span>.
+                       Un día decidió ir a buscar <span class="story-blank" id="blank3">_____</span>
+                       para su mamá.
+</div>
+<div class="word-options" id="word-options">
+<button class="word-option" onclick="selectWord(this, 'osito')">osito</button>
+<button class="word-option" onclick="selectWord(this, 'bosque')">bosque</button>
+<button class="word-option" onclick="selectWord(this, 'miel')">miel</button>
+<button class="word-option" onclick="selectWord(this, 'casa')">casa</button>
+</div>
+</div>
+<div class="controls">
+<button class="btn back" onclick="goBackToSelection()">← Volver</button>
+<button class="btn primary" onclick="readStory()" id="read-btn">🔊 Escuchar Cuento</button>
+<button class="btn success" onclick="checkStoryAnswers()">✓ Verificar</button>
+<button class="btn" onclick="nextStory()" id="next-story-btn" style="display: none;">Siguiente Cuento →</button>
+</div>
+</div>
+<!-- Examen de Lotería de Letras -->
+<div id="lottery-game" class="lottery-game">
+<h2 style="text-align: center; color: #2c3e50; margin-bottom: 20px;">
+                   🎲 Lotería de Letras 🎲
+</h2>
+<div class="score-display">
+<span id="lottery-score">Puntuación: 0</span> |
+<span id="lottery-level">Tablero: 1/5</span>
+<div class="progress-stars" id="lottery-stars">
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+</div>
+</div>
+<div class="lottery-layout">
+<div class="lottery-caller">
+<h3 style="margin-bottom: 15px; color: #2c3e50;">🎯 Letra Cantada</h3>
+<div id="called-letter" class="called-letter">A</div>
+<button class="btn primary" onclick="callNextLetter()" id="call-btn">🎲 Cantar Letra</button>
+<button class="btn" onclick="repeatLetter()" id="repeat-btn">🔊 Repetir</button>
+</div>
+<div class="lottery-board">
+<h3 style="margin-bottom: 15px; color: #2c3e50; text-align: center;">📋 Tu Tablero</h3>
+<div id="board-grid" class="board-grid"></div>
+<p style="text-align: center; color: #6c757d; margin-top: 15px;">
+                           Encuentra: <span id="letters-found">0</span>/8 letras
+</p>
+</div>
+</div>
+<div class="controls">
+<button class="btn back" onclick="goBackToSelection()">← Volver</button>
+<button class="btn success" onclick="checkLotteryComplete()">🏆 Verificar Tablero</button>
+<button class="btn" onclick="nextLotteryBoard()" id="next-lottery-btn" style="display: none;">Siguiente Tablero →</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Celebración -->
+<div id="celebration" class="celebration">
+<div class="celebration-content">
+<h2 id="celebration-title">🎉 ¡Muy Bien! 🎉</h2>
+<p id="celebration-message">¡Respuesta correcta!</p>
+<button class="btn success" onclick="hideCelebration()">¡Continuar!</button>
+</div>
+</div>
+<script>
+       // Variables globales
+       let storyScore = 0;
+       let storyLevel = 1;
+       let lotteryScore = 0;
+       let lotteryLevel = 1;
+       let currentStoryAnswers = {};
+       let currentCalledLetter = '';
+       let currentBoard = [];
+       let foundLetters = 0;
+       let calledLetters = [];
+       // Datos de cuentos
+       const stories = [
+           {
+               image: '🐻',
+               text: 'Había una vez un pequeño <blank1> que vivía en el <blank2>. Un día decidió ir a buscar <blank3> para su mamá.',
+               blanks: {
+                   blank1: { correct: 'osito', options: ['osito', 'gato', 'perro', 'conejo'] },
+                   blank2: { correct: 'bosque', options: ['bosque', 'casa', 'mar', 'ciudad'] },
+                   blank3: { correct: 'miel', options: ['miel', 'agua', 'flores', 'piedras'] }
+               },
+               audio: 'Había una vez un pequeño osito que vivía en el bosque. Un día decidió ir a buscar miel para su mamá.'
+           },
+           {
+               image: '🐰',
+               text: 'El <blank1> saltarín tenía unas <blank2> muy largas. Le gustaba comer <blank3> del huerto de la abuela.',
+               blanks: {
+                   blank1: { correct: 'conejo', options: ['conejo', 'gato', 'perro', 'pájaro'] },
+                   blank2: { correct: 'orejas', options: ['orejas', 'patas', 'colas', 'alas'] },
+                   blank3: { correct: 'zanahorias', options: ['zanahorias', 'manzanas', 'flores', 'hojas'] }
+               },
+               audio: 'El conejo saltarín tenía unas orejas muy largas. Le gustaba comer zanahorias del huerto de la abuela.'
+           },
+           {
+               image: '🐸',
+               text: 'La <blank1> verde vivía en el <blank2>. Todas las noches cantaba una hermosa <blank3>.',
+               blanks: {
+                   blank1: { correct: 'rana', options: ['rana', 'pez', 'tortuga', 'pato'] },
+                   blank2: { correct: 'lago', options: ['lago', 'árbol', 'casa', 'jardín'] },
+                   blank3: { correct: 'canción', options: ['canción', 'historia', 'danza', 'rima'] }
+               },
+               audio: 'La rana verde vivía en el lago. Todas las noches cantaba una hermosa canción.'
+           },
+           {
+               image: '🦋',
+               text: 'La <blank1> colorida volaba de <blank2> en <blank2>. Sus <blank3> brillaban al sol.',
+               blanks: {
+                   blank1: { correct: 'mariposa', options: ['mariposa', 'abeja', 'libélula', 'mosca'] },
+                   blank2: { correct: 'flor', options: ['flor', 'árbol', 'casa', 'nube'] },
+                   blank3: { correct: 'alas', options: ['alas', 'patas', 'ojos', 'antenas'] }
+               },
+               audio: 'La mariposa colorida volaba de flor en flor. Sus alas brillaban al sol.'
+           },
+           {
+               image: '🐱',
+               text: 'El <blank1> travieso subía al <blank2> para perseguir a los <blank3> que cantaban.',
+               blanks: {
+                   blank1: { correct: 'gatito', options: ['gatito', 'perrito', 'ratón', 'conejo'] },
+                   blank2: { correct: 'árbol', options: ['árbol', 'techo', 'muro', 'poste'] },
+                   blank3: { correct: 'pájaros', options: ['pájaros', 'gatos', 'perros', 'ratones'] }
+               },
+               audio: 'El gatito travieso subía al árbol para perseguir a los pájaros que cantaban.'
+           }
+       ];
+       // Tableros de lotería
+       const lotteryBoards = [
+           ['A', 'E', 'I', 'O', 'U', 'M', 'P', 'S'],
+           ['B', 'C', 'D', 'F', 'G', 'H', 'J', 'K'],
+           ['L', 'N', 'Ñ', 'Q', 'R', 'T', 'V', 'W'],
+           ['X', 'Y', 'Z', 'A', 'E', 'I', 'O', 'U'],
+           ['M', 'P', 'S', 'L', 'N', 'R', 'T', 'D']
+       ];
+       // Funciones del selector
+       function startStoryGame() {
+           document.getElementById('game-selection').style.display = 'none';
+           document.getElementById('story-game').style.display = 'block';
+           initStoryGame();
+       }
+       function startLotteryGame() {
+           document.getElementById('game-selection').style.display = 'none';
+           document.getElementById('lottery-game').style.display = 'block';
+           initLotteryGame();
+       }
+       function goBackToSelection() {
+           document.getElementById('story-game').style.display = 'none';
+           document.getElementById('lottery-game').style.display = 'none';
+           document.getElementById('game-selection').style.display = 'block';
+       }
+       // Juego de Cuento Incompleto
+       function initStoryGame() {
+           storyScore = 0;
+           storyLevel = 1;
+           currentStoryAnswers = {};
+           loadStory();
+           updateStoryDisplay();
+       }
+       function loadStory() {
+           const story = stories[storyLevel - 1];
+           document.getElementById('story-image').textContent = story.image;
+           // Crear texto con espacios en blanco
+           let storyText = story.text;
+           Object.keys(story.blanks).forEach(blankId => {
+               storyText = storyText.replace(`<${blankId}>`, `<span class="story-blank" id="${blankId}">_____</span>`);
+           });
+           document.getElementById('story-text').innerHTML = storyText;
+           // Crear opciones de palabras (mezcladas)
+           const allOptions = [];
+           Object.values(story.blanks).forEach(blank => {
+               allOptions.push(...blank.options);
+           });
+           // Mezclar opciones
+           const shuffledOptions = [...new Set(allOptions)].sort(() => Math.random() - 0.5);
+           const optionsDiv = document.getElementById('word-options');
+           optionsDiv.innerHTML = '';
+           shuffledOptions.forEach(option => {
+               const button = document.createElement('button');
+               button.className = 'word-option';
+               button.textContent = option;
+               button.onclick = () => selectWord(button, option);
+               optionsDiv.appendChild(button);
+           });
+       }
+       function selectWord(button, word) {
+           // Remover selección previa
+           document.querySelectorAll('.word-option').forEach(btn => {
+               btn.classList.remove('selected');
+           });
+           button.classList.add('selected');
+           // Encontrar el primer espacio en blanco vacío
+           const blanks = document.querySelectorAll('.story-blank');
+           for (let blank of blanks) {
+               if (blank.textContent === '_____') {
+                   blank.textContent = word;
+                   currentStoryAnswers[blank.id] = word;
+                   break;
+               }
+           }
+       }
+       function readStory() {
+           const story = stories[storyLevel - 1];
+           // Simular lectura del cuento (en un caso real usaríamos Web Speech API)
+           showCelebration('🔊 Escuchando...', 'El cuento se está leyendo en voz alta');
+           // Resaltar la imagen mientras "lee"
+           const image = document.getElementById('story-image');
+           image.style.animation = 'pulse 1s infinite';
+           setTimeout(() => {
+               image.style.animation = '';
+               hideCelebration();
+           }, 3000);
+       }
+       function checkStoryAnswers() {
+           const story = stories[storyLevel - 1];
+           let correctAnswers = 0;
+           let totalBlanks = Object.keys(story.blanks).length;
+           Object.keys(story.blanks).forEach(blankId => {
+               const userAnswer = currentStoryAnswers[blankId];
+               const correctAnswer = story.blanks[blankId].correct;
+               if (userAnswer === correctAnswer) {
+                   correctAnswers++;
+               }
+           });
+           const percentage = (correctAnswers / totalBlanks) * 100;
+           if (percentage >= 66) { // 2 de 3 correctas mínimo
+               storyScore += Math.round(percentage);
+               updateStoryStars();
+               showCelebration('📚 ¡Excelente!', `¡Has completado el cuento correctamente! ${correctAnswers}/${totalBlanks} palabras correctas`);
+               document.getElementById('next-story-btn').style.display = 'inline-block';
+           } else {
+               showCelebration('📖 Sigue Intentando', `Tienes ${correctAnswers}/${totalBlanks} palabras correctas. ¡Puedes hacerlo mejor!`);
+               // Limpiar respuestas para intentar de nuevo
+               document.querySelectorAll('.story-blank').forEach(blank => {
+                   blank.textContent = '_____';
+               });
+               currentStoryAnswers = {};
+           }
+           updateStoryDisplay();
+       }
+       function nextStory() {
+           storyLevel++;
+           currentStoryAnswers = {};
+           document.getElementById('next-story-btn').style.display = 'none';
+           if (storyLevel <= stories.length) {
+               loadStory();
+               updateStoryDisplay();
+           } else {
+               showCelebration('🎉 ¡Examen Completado!', `¡Has terminado todos los cuentos! Puntuación final: ${storyScore}/500`);
+           }
+       }
+       function updateStoryDisplay() {
+           document.getElementById('story-score').textContent = `Puntuación: ${storyScore}`;
+           document.getElementById('story-level').textContent = `Cuento: ${storyLevel}/${stories.length}`;
+       }
+       function updateStoryStars() {
+           const stars = document.querySelectorAll('#story-stars .star');
+           if (storyLevel <= stars.length) {
+               stars[storyLevel - 1].classList.add('earned');
+           }
+       }
+       // Juego de Lotería de Letras
+       function initLotteryGame() {
+           lotteryScore = 0;
+           lotteryLevel = 1;
+           foundLetters = 0;
+           calledLetters = [];
+           createLotteryBoard();
+           updateLotteryDisplay();
+       }
+       function createLotteryBoard() {
+           const board = lotteryBoards[lotteryLevel - 1];
+           currentBoard = [...board];
+           const gridDiv = document.getElementById('board-grid');
+           gridDiv.innerHTML = '';
+           // Mezclar las letras en el tablero
+           const shuffledBoard = [...board].sort(() => Math.random() - 0.5);
+           shuffledBoard.forEach((letter, index) => {
+               const cell = document.createElement('div');
+               cell.className = 'letter-cell';
+               cell.textContent = letter;
+               cell.dataset.letter = letter;
+               cell.onclick = () => selectLetter(cell, letter);
+               gridDiv.appendChild(cell);
+           });
+       }
+       function callNextLetter() {
+           const availableLetters = currentBoard.filter(letter => !calledLetters.includes(letter));
+           if (availableLetters.length > 0) {
+               const randomLetter = availableLetters[Math.floor(Math.random() * availableLetters.length)];
+               currentCalledLetter = randomLetter;
+               calledLetters.push(randomLetter);
+               document.getElementById('called-letter').textContent = randomLetter;
+               // Simular pronunciación de la letra
+               showCelebration('🔊 Letra Cantada', `¡Busca la letra "${randomLetter}"!`);
+               setTimeout(hideCelebration, 1500);
+           } else {
+               showCelebration('🎉 ¡Tablero Completo!', '¡Has encontrado todas las letras!');
+           }
+       }
+       function repeatLetter() {
+           if (currentCalledLetter) {
+               showCelebration('🔊 Repitiendo', `La letra es: "${currentCalledLetter}"`);
+               setTimeout(hideCelebration, 1500);
+           }
+       }
+       function selectLetter(cell, letter) {
+           if (letter === currentCalledLetter && !cell.classList.contains('found')) {
+               cell.classList.add('found');
+               foundLetters++;
+               lotteryScore += 20;
+               showCelebration('✅ ¡Correcto!', `¡Encontraste la letra "${letter}"!`);
+               setTimeout(hideCelebration, 1000);
+               updateLotteryDisplay();
+               if (foundLetters >= 8) {
+                   setTimeout(() => {
+                       showCelebration('🏆 ¡Tablero Completado!', '¡Has encontrado todas las letras!');
+                       document.getElementById('next-lottery-btn').style.display = 'inline-block';
+                       updateLotteryStars();
+                   }, 1500);
+               }
+           } else if (letter !== currentCalledLetter) {
+               cell.classList.add('wrong');
+               setTimeout(() => cell.classList.remove('wrong'), 500);
+               showCelebration('❌ Intenta de Nuevo', `Esa no es la letra "${currentCalledLetter}"`);
+               setTimeout(hideCelebration, 1500);
+           }
+       }
+       function checkLotteryComplete() {
+           if (foundLetters >= 8) {
+               showCelebration('🎉 ¡Tablero Completo!', `¡Excelente trabajo! Puntuación: ${lotteryScore}`);
+               document.getElementById('next-lottery-btn').style.display = 'inline-block';
+           } else {
+               showCelebration('📋 Sigue Jugando', `Te faltan ${8 - foundLetters} letras por encontrar`);
+           }
+       }
+       function nextLotteryBoard() {
+           lotteryLevel++;
+           foundLetters = 0;
+           calledLetters = [];
+           currentCalledLetter = '';
+           document.getElementById('next-lottery-btn').style.display = 'none';
+           document.getElementById('called-letter').textContent = '?';
+           if (lotteryLevel <= lotteryBoards.length) {
+               createLotteryBoard();
+               updateLotteryDisplay();
+           } else {
+               showCelebration('🎉 ¡Examen Completado!', `¡Has completado todos los tableros! Puntuación final: ${lotteryScore}/800`);
+           }
+       }
+       function updateLotteryDisplay() {
+           document.getElementById('lottery-score').textContent = `Puntuación: ${lotteryScore}`;
+           document.getElementById('lottery-level').textContent = `Tablero: ${lotteryLevel}/${lotteryBoards.length}`;
+           document.getElementById('letters-found').textContent = foundLetters;
+       }
+       function updateLotteryStars() {
+           const stars = document.querySelectorAll('#lottery-stars .star');
+           if (lotteryLevel <= stars.length) {
+               stars[lotteryLevel - 1].classList.add('earned');
+           }
+       }
+       // Funciones de celebración
+       function showCelebration(title, message) {
+           document.getElementById('celebration-title').textContent = title;
+           document.getElementById('celebration-message').textContent = message;
+           document.getElementById('celebration').style.display = 'flex';
+       }
+       function hideCelebration() {
+           document.getElementById('celebration').style.display = 'none';
+       }
+       // Inicializar primer tablero de lotería
+       document.addEventListener('DOMContentLoaded', function() {
+           // Configuración inicial si es necesaria
+       });
+</script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'984df02571b0d824',t:'MTc1ODgzOTEzMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

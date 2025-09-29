@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen de Nivel - Escape Room y Figuras 3D</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #e74c3c, #f39c12);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .game-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .game-card {
+            background: linear-gradient(135deg, #8e44ad, #3498db);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            font-family: inherit;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .game-card.escape {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .game-card.construction {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+        }
+
+        .game-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .game-title {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+
+        .game-description {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Escape Room */
+        .escape-game {
+            display: none;
+        }
+
+        .room-container {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            color: white;
+            min-height: 400px;
+            position: relative;
+        }
+
+        .puzzle-section {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .puzzle-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #f39c12;
+        }
+
+        .math-problem {
+            background: white;
+            color: #2c3e50;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        .code-input {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .code-digit {
+            width: 60px;
+            height: 60px;
+            border: 3px solid #f39c12;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 2rem;
+            font-weight: bold;
+            background: white;
+            color: #2c3e50;
+        }
+
+        .code-digit:focus {
+            outline: none;
+            border-color: #e74c3c;
+            box-shadow: 0 0 10px rgba(231, 76, 60, 0.5);
+        }
+
+        .timer {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(231, 76, 60, 0.9);
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            height: 10px;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #f39c12, #e74c3c);
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+
+        /* Construcción 3D */
+        .construction-game {
+            display: none;
+        }
+
+        .construction-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .blueprint-section {
+            background: #ecf0f1;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .blueprint {
+            width: 100%;
+            max-width: 300px;
+            height: 300px;
+            background: white;
+            border: 2px solid #34495e;
+            border-radius: 10px;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8rem;
+            position: relative;
+        }
+
+        .construction-area {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            min-height: 400px;
+            position: relative;
+        }
+
+        .piece-palette {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .construction-piece {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            cursor: grab;
+            transition: transform 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            user-select: none;
+        }
+
+        .construction-piece:hover {
+            transform: scale(1.1);
+        }
+
+        .construction-piece.dragging {
+            transform: rotate(5deg) scale(1.1);
+            opacity: 0.8;
+            z-index: 1000;
+        }
+
+        .piece-cube { background: linear-gradient(45deg, #e74c3c, #c0392b); }
+        .piece-cylinder { background: linear-gradient(45deg, #3498db, #2980b9); }
+        .piece-pyramid { background: linear-gradient(45deg, #f39c12, #e67e22); }
+        .piece-sphere { background: linear-gradient(45deg, #27ae60, #229954); }
+        .piece-prism { background: linear-gradient(45deg, #8e44ad, #7d3c98); }
+        .piece-cone { background: linear-gradient(45deg, #e67e22, #d35400); }
+
+        .construction-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .grid-cell {
+            aspect-ratio: 1;
+            border: 2px dashed #bdc3c7;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .grid-cell.occupied {
+            border-color: #27ae60;
+            background: #d5f4e6;
+        }
+
+        .grid-cell.drag-over {
+            border-color: #f39c12;
+            background: #fef9e7;
+            transform: scale(1.05);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn.back {
+            background: #95a5a6;
+        }
+
+        .btn.success {
+            background: linear-gradient(45deg, #27ae60, #229954);
+        }
+
+        .btn.danger {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+
+        .score-display {
+            text-align: center;
+            font-size: 1.5rem;
+            color: #2c3e50;
+            margin: 20px 0;
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 15px;
+        }
+
+        .hint-box {
+            background: rgba(52, 152, 219, 0.1);
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .celebration {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .celebration-content {
+            background: white;
+            padding: 50px;
+            border-radius: 25px;
+            text-align: center;
+            animation: bounce 0.5s ease;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-30px); }
+            60% { transform: translateY(-15px); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+            
+            .construction-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .code-input {
+                flex-wrap: wrap;
+            }
+            
+            .construction-piece {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 Examen de Nivel Avanzado 🧠</h1>
+            <p>Evalúa el nivel de aprendizaje de tu hijo de 8 a 12 años</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Selector de Exámenes -->
+            <div id="game-selection">
+                <div class="game-selector">
+                    <button class="game-card escape" onclick="startEscapeGame()">
+                        <div class="game-icon">🔐🧮</div>
+                        <div class="game-title">Escape Room Matemático</div>
+                        <div class="game-description">Evalúa resolución de problemas y cálculo mental avanzado</div>
+                    </button>
+                    
+                    <button class="game-card construction" onclick="startConstructionGame()">
+                        <div class="game-icon">🏗️📐</div>
+                        <div class="game-title">Construcción de Figuras 3D</div>
+                        <div class="game-description">Evalúa habilidades espaciales y geometría tridimensional</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Escape Room Matemático -->
+            <div id="escape-game" class="escape-game">
+                <h2 style="text-align: center; color: #2c3e50; margin-bottom: 20px;">
+                    🔐 Escape Room Matemático 🔐
+                </h2>
+                
+                <div class="score-display">
+                    <span id="escape-score">Puntuación: 0</span> | 
+                    <span id="escape-level">Sala: 1/5</span> | 
+                    <span id="escape-time" class="timer">⏰ 15:00</span>
+                </div>
+
+                <div class="progress-bar">
+                    <div id="escape-progress" class="progress-fill" style="width: 20%;"></div>
+                </div>
+
+                <div class="room-container">
+                    <div id="current-puzzle" class="puzzle-section">
+                        <h3 class="puzzle-title">🚪 Sala 1: El Código de Entrada</h3>
+                        <p style="margin-bottom: 20px;">Resuelve estos problemas matemáticos para obtener el código de 4 dígitos:</p>
+                        
+                        <div id="math-problems"></div>
+                        
+                        <div class="hint-box">
+                            <strong>💡 Pista:</strong> <span id="current-hint">Cada respuesta es un dígito del código final</span>
+                        </div>
+                        
+                        <div class="code-input">
+                            <input type="number" class="code-digit" id="digit1" max="9" min="0">
+                            <input type="number" class="code-digit" id="digit2" max="9" min="0">
+                            <input type="number" class="code-digit" id="digit3" max="9" min="0">
+                            <input type="number" class="code-digit" id="digit4" max="9" min="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn back" onclick="goBackToSelection()">← Volver</button>
+                    <button class="btn success" onclick="checkEscapeCode()">🔓 Probar Código</button>
+                    <button class="btn" onclick="getHint()" id="hint-btn">💡 Pista Extra</button>
+                </div>
+            </div>
+
+            <!-- Construcción de Figuras 3D -->
+            <div id="construction-game" class="construction-game">
+                <h2 style="text-align: center; color: #2c3e50; margin-bottom: 20px;">
+                    🏗️ Construcción de Figuras 3D 🏗️
+                </h2>
+                
+                <div class="score-display">
+                    <span id="construction-score">Puntuación: 0</span> | 
+                    <span id="construction-level">Proyecto: 1/5</span>
+                </div>
+
+                <div class="construction-layout">
+                    <div class="blueprint-section">
+                        <h3 style="margin-bottom: 15px; color: #2c3e50;">📋 Plano a Construir</h3>
+                        <div id="blueprint" class="blueprint"></div>
+                        <p id="blueprint-description" style="font-size: 1.1rem; color: #7f8c8d; margin-top: 15px;"></p>
+                        
+                        <div class="hint-box">
+                            <strong>📐 Especificaciones:</strong>
+                            <div id="construction-specs"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="construction-area">
+                        <h3 style="margin-bottom: 15px; color: #2c3e50;">🔧 Área de Construcción</h3>
+                        
+                        <div class="piece-palette">
+                            <div class="construction-piece piece-cube" draggable="true" data-type="cube">📦</div>
+                            <div class="construction-piece piece-cylinder" draggable="true" data-type="cylinder">🥫</div>
+                            <div class="construction-piece piece-pyramid" draggable="true" data-type="pyramid">🔺</div>
+                            <div class="construction-piece piece-sphere" draggable="true" data-type="sphere">⚽</div>
+                            <div class="construction-piece piece-prism" draggable="true" data-type="prism">📏</div>
+                            <div class="construction-piece piece-cone" draggable="true" data-type="cone">🍦</div>
+                        </div>
+                        
+                        <div id="construction-grid" class="construction-grid"></div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn back" onclick="goBackToSelection()">← Volver</button>
+                    <button class="btn danger" onclick="clearConstruction()">🗑️ Limpiar</button>
+                    <button class="btn success" onclick="checkConstruction()">✅ Verificar Construcción</button>
+                    <button class="btn" onclick="nextConstructionProject()" id="next-construction-btn" style="display: none;">Siguiente Proyecto →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Celebración -->
+    <div id="celebration" class="celebration">
+        <div class="celebration-content">
+            <h2 id="celebration-title">🎉 ¡Excelente! 🎉</h2>
+            <p id="celebration-message">¡Has resuelto el acertijo!</p>
+            <button class="btn" onclick="hideCelebration()">¡Continuar!</button>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let escapeScore = 0;
+        let escapeLevel = 1;
+        let constructionScore = 0;
+        let constructionLevel = 1;
+        let escapeTimer = 900; // 15 minutos
+        let timerInterval;
+        let hintsUsed = 0;
+
+        // Datos del Escape Room
+        const escapePuzzles = [
+            {
+                title: "🚪 Sala 1: El Código de Entrada",
+                problems: [
+                    { question: "15 + 27 = ?", answer: 42, digit: 4 },
+                    { question: "8 × 9 = ?", answer: 72, digit: 7 },
+                    { question: "100 - 37 = ?", answer: 63, digit: 6 },
+                    { question: "144 ÷ 18 = ?", answer: 8, digit: 8 }
+                ],
+                code: "4768",
+                hint: "Cada respuesta es un dígito del código final"
+            },
+            {
+                title: "🔢 Sala 2: Secuencias Numéricas",
+                problems: [
+                    { question: "¿Cuál sigue? 2, 4, 8, 16, ?", answer: 32, digit: 3 },
+                    { question: "¿Cuál falta? 1, 1, 2, 3, 5, ?", answer: 8, digit: 8 },
+                    { question: "¿Cuál sigue? 100, 81, 64, 49, ?", answer: 36, digit: 3 },
+                    { question: "¿Cuál falta? 7, 14, 21, ?, 35", answer: 28, digit: 2 }
+                ],
+                code: "3832",
+                hint: "Busca patrones: potencias, Fibonacci, cuadrados perfectos"
+            },
+            {
+                title: "⚖️ Sala 3: Ecuaciones Balanceadas",
+                problems: [
+                    { question: "Si x + 12 = 20, entonces x = ?", answer: 8, digit: 8 },
+                    { question: "Si 3y = 15, entonces y = ?", answer: 5, digit: 5 },
+                    { question: "Si z - 7 = 11, entonces z = ?", answer: 18, digit: 1 },
+                    { question: "Si 24 ÷ w = 4, entonces w = ?", answer: 6, digit: 6 }
+                ],
+                code: "8516",
+                hint: "Despeja la variable en cada ecuación"
+            },
+            {
+                title: "📐 Sala 4: Geometría Espacial",
+                problems: [
+                    { question: "Área de un cuadrado de lado 4 cm", answer: 16, digit: 1 },
+                    { question: "Perímetro de un rectángulo 5×3 cm", answer: 16, digit: 1 },
+                    { question: "Volumen de un cubo de lado 2 cm", answer: 8, digit: 8 },
+                    { question: "Ángulos internos de un triángulo suman", answer: 180, digit: 1 }
+                ],
+                code: "1181",
+                hint: "Recuerda las fórmulas básicas de área, perímetro y volumen"
+            },
+            {
+                title: "🧮 Sala 5: El Desafío Final",
+                problems: [
+                    { question: "(15 + 25) ÷ 5 = ?", answer: 8, digit: 8 },
+                    { question: "√64 + √36 = ?", answer: 14, digit: 1 },
+                    { question: "2³ + 3² = ?", answer: 17, digit: 1 },
+                    { question: "50% de 18 = ?", answer: 9, digit: 9 }
+                ],
+                code: "8119",
+                hint: "Usa el orden de operaciones y las propiedades matemáticas"
+            }
+        ];
+
+        // Datos de Construcción 3D
+        const constructionProjects = [
+            {
+                name: "Casa Simple",
+                icon: "🏠",
+                description: "Construye una casa básica con base cuadrada y techo triangular",
+                specs: "Base: 2 cubos, Techo: 1 pirámide encima",
+                solution: [
+                    { type: "cube", position: 0 },
+                    { type: "cube", position: 1 },
+                    { type: "pyramid", position: 5 }
+                ]
+            },
+            {
+                name: "Torre de Control",
+                icon: "🗼",
+                description: "Construye una torre alta con base cilíndrica",
+                specs: "Base: 1 cilindro, Torre: 2 cubos apilados, Antena: 1 cono",
+                solution: [
+                    { type: "cylinder", position: 12 },
+                    { type: "cube", position: 7 },
+                    { type: "cube", position: 2 },
+                    { type: "cone", position: 0 }
+                ]
+            },
+            {
+                name: "Castillo Medieval",
+                icon: "🏰",
+                description: "Construye un castillo con torres en las esquinas",
+                specs: "Base: 4 cubos, Torres: 2 cilindros, Techos: 2 conos",
+                solution: [
+                    { type: "cube", position: 10 },
+                    { type: "cube", position: 11 },
+                    { type: "cube", position: 15 },
+                    { type: "cube", position: 16 },
+                    { type: "cylinder", position: 5 },
+                    { type: "cylinder", position: 8 }
+                ]
+            },
+            {
+                name: "Nave Espacial",
+                icon: "🚀",
+                description: "Construye una nave espacial futurista",
+                specs: "Cuerpo: 1 cilindro, Cabina: 1 esfera, Propulsores: 2 conos",
+                solution: [
+                    { type: "cylinder", position: 12 },
+                    { type: "sphere", position: 7 },
+                    { type: "cone", position: 17 },
+                    { type: "cone", position: 19 }
+                ]
+            },
+            {
+                name: "Complejo Arquitectónico",
+                icon: "🏢",
+                description: "Construye un complejo con diferentes formas geométricas",
+                specs: "Variedad: Usa al menos 5 tipos diferentes de piezas",
+                solution: [
+                    { type: "cube", position: 10 },
+                    { type: "cylinder", position: 11 },
+                    { type: "pyramid", position: 12 },
+                    { type: "sphere", position: 13 },
+                    { type: "prism", position: 14 },
+                    { type: "cone", position: 15 }
+                ]
+            }
+        ];
+
+        // Funciones del selector
+        function startEscapeGame() {
+            document.getElementById('game-selection').style.display = 'none';
+            document.getElementById('escape-game').style.display = 'block';
+            initEscapeGame();
+        }
+
+        function startConstructionGame() {
+            document.getElementById('game-selection').style.display = 'none';
+            document.getElementById('construction-game').style.display = 'block';
+            initConstructionGame();
+        }
+
+        function goBackToSelection() {
+            document.getElementById('escape-game').style.display = 'none';
+            document.getElementById('construction-game').style.display = 'none';
+            document.getElementById('game-selection').style.display = 'block';
+            
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+        }
+
+        // Escape Room Functions
+        function initEscapeGame() {
+            escapeScore = 0;
+            escapeLevel = 1;
+            escapeTimer = 900;
+            hintsUsed = 0;
+            loadEscapePuzzle();
+            startTimer();
+            updateEscapeDisplay();
+        }
+
+        function loadEscapePuzzle() {
+            const puzzle = escapePuzzles[escapeLevel - 1];
+            const puzzleDiv = document.getElementById('current-puzzle');
+            
+            puzzleDiv.innerHTML = `
+                <h3 class="puzzle-title">${puzzle.title}</h3>
+                <p style="margin-bottom: 20px;">Resuelve estos problemas matemáticos para obtener el código de 4 dígitos:</p>
+                
+                <div id="math-problems"></div>
+                
+                <div class="hint-box">
+                    <strong>💡 Pista:</strong> <span id="current-hint">${puzzle.hint}</span>
+                </div>
+                
+                <div class="code-input">
+                    <input type="number" class="code-digit" id="digit1" max="9" min="0">
+                    <input type="number" class="code-digit" id="digit2" max="9" min="0">
+                    <input type="number" class="code-digit" id="digit3" max="9" min="0">
+                    <input type="number" class="code-digit" id="digit4" max="9" min="0">
+                </div>
+            `;
+
+            const problemsDiv = document.getElementById('math-problems');
+            problemsDiv.innerHTML = '';
+            
+            puzzle.problems.forEach((problem, index) => {
+                const problemDiv = document.createElement('div');
+                problemDiv.className = 'math-problem';
+                problemDiv.innerHTML = `<strong>Problema ${index + 1}:</strong> ${problem.question}`;
+                problemsDiv.appendChild(problemDiv);
+            });
+
+            // Auto-focus en el primer dígito
+            setTimeout(() => {
+                document.getElementById('digit1').focus();
+            }, 100);
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                escapeTimer--;
+                updateTimer();
+                
+                if (escapeTimer <= 0) {
+                    clearInterval(timerInterval);
+                    showCelebration('⏰ Tiempo Agotado', 'El examen ha terminado. ¡Inténtalo de nuevo!');
+                }
+            }, 1000);
+        }
+
+        function updateTimer() {
+            const minutes = Math.floor(escapeTimer / 60);
+            const seconds = escapeTimer % 60;
+            document.getElementById('escape-time').textContent = 
+                `⏰ ${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function checkEscapeCode() {
+            const puzzle = escapePuzzles[escapeLevel - 1];
+            const enteredCode = 
+                document.getElementById('digit1').value +
+                document.getElementById('digit2').value +
+                document.getElementById('digit3').value +
+                document.getElementById('digit4').value;
+
+            if (enteredCode === puzzle.code) {
+                escapeScore += Math.max(100 - hintsUsed * 10, 50);
+                escapeLevel++;
+                
+                if (escapeLevel <= escapePuzzles.length) {
+                    showCelebration('🔓 ¡Código Correcto!', '¡Has escapado de esta sala!');
+                    setTimeout(() => {
+                        loadEscapePuzzle();
+                        updateEscapeDisplay();
+                        hintsUsed = 0;
+                    }, 2000);
+                } else {
+                    clearInterval(timerInterval);
+                    showCelebration('🎉 ¡Escape Completado!', `¡Has escapado de todas las salas! Puntuación: ${escapeScore}`);
+                }
+            } else {
+                showCelebration('❌ Código Incorrecto', 'Revisa tus cálculos e inténtalo de nuevo');
+                // Limpiar campos
+                document.getElementById('digit1').value = '';
+                document.getElementById('digit2').value = '';
+                document.getElementById('digit3').value = '';
+                document.getElementById('digit4').value = '';
+            }
+        }
+
+        function getHint() {
+            const puzzle = escapePuzzles[escapeLevel - 1];
+            hintsUsed++;
+            
+            let hintText = '';
+            switch(hintsUsed) {
+                case 1:
+                    hintText = `Las respuestas son: ${puzzle.problems.map(p => p.answer).join(', ')}`;
+                    break;
+                case 2:
+                    hintText = `Los dígitos del código son: ${puzzle.problems.map(p => p.digit).join(', ')}`;
+                    break;
+                default:
+                    hintText = `El código completo es: ${puzzle.code}`;
+            }
+            
+            document.getElementById('current-hint').textContent = hintText;
+            
+            if (hintsUsed >= 3) {
+                document.getElementById('hint-btn').style.display = 'none';
+            }
+        }
+
+        function updateEscapeDisplay() {
+            document.getElementById('escape-score').textContent = `Puntuación: ${escapeScore}`;
+            document.getElementById('escape-level').textContent = `Sala: ${escapeLevel}/${escapePuzzles.length}`;
+            document.getElementById('escape-progress').style.width = `${(escapeLevel / escapePuzzles.length) * 100}%`;
+        }
+
+        // Construction Game Functions
+        function initConstructionGame() {
+            constructionScore = 0;
+            constructionLevel = 1;
+            createConstructionGrid();
+            loadConstructionProject();
+            updateConstructionDisplay();
+        }
+
+        function createConstructionGrid() {
+            const grid = document.getElementById('construction-grid');
+            grid.innerHTML = '';
+            
+            for (let i = 0; i < 25; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'grid-cell';
+                cell.dataset.position = i;
+                
+                cell.addEventListener('dragover', handleConstructionDragOver);
+                cell.addEventListener('drop', handleConstructionDrop);
+                cell.addEventListener('dragleave', handleConstructionDragLeave);
+                
+                grid.appendChild(cell);
+            }
+        }
+
+        function loadConstructionProject() {
+            const project = constructionProjects[constructionLevel - 1];
+            
+            document.getElementById('blueprint').textContent = project.icon;
+            document.getElementById('blueprint-description').textContent = project.description;
+            document.getElementById('construction-specs').textContent = project.specs;
+        }
+
+        function handleConstructionDragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('drag-over');
+        }
+
+        function handleConstructionDragLeave(e) {
+            e.currentTarget.classList.remove('drag-over');
+        }
+
+        function handleConstructionDrop(e) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+            
+            const pieceType = e.dataTransfer.getData('text/plain');
+            const cell = e.currentTarget;
+            
+            if (!cell.classList.contains('occupied')) {
+                const piece = document.createElement('div');
+                piece.className = `construction-piece piece-${pieceType}`;
+                piece.textContent = getPieceIcon(pieceType);
+                piece.dataset.type = pieceType;
+                piece.style.width = '100%';
+                piece.style.height = '100%';
+                piece.style.margin = '0';
+                
+                cell.appendChild(piece);
+                cell.classList.add('occupied');
+            }
+        }
+
+        function getPieceIcon(type) {
+            const icons = {
+                cube: '📦',
+                cylinder: '🥫',
+                pyramid: '🔺',
+                sphere: '⚽',
+                prism: '📏',
+                cone: '🍦'
+            };
+            return icons[type] || '❓';
+        }
+
+        function clearConstruction() {
+            const cells = document.querySelectorAll('.grid-cell');
+            cells.forEach(cell => {
+                cell.innerHTML = '';
+                cell.classList.remove('occupied');
+            });
+        }
+
+        function checkConstruction() {
+            const project = constructionProjects[constructionLevel - 1];
+            const cells = document.querySelectorAll('.grid-cell');
+            let correctPieces = 0;
+            let totalPieces = 0;
+            
+            cells.forEach((cell, index) => {
+                if (cell.classList.contains('occupied')) {
+                    totalPieces++;
+                    const piece = cell.querySelector('.construction-piece');
+                    const pieceType = piece.dataset.type;
+                    
+                    // Verificación simplificada - en un caso real sería más compleja
+                    const expectedPiece = project.solution.find(s => s.position === index);
+                    if (expectedPiece && expectedPiece.type === pieceType) {
+                        correctPieces++;
+                    }
+                }
+            });
+            
+            const accuracy = totalPieces > 0 ? (correctPieces / totalPieces) * 100 : 0;
+            
+            if (accuracy >= 60) { // 60% de precisión mínima
+                constructionScore += Math.round(accuracy);
+                showCelebration('🏗️ ¡Construcción Exitosa!', `Precisión: ${Math.round(accuracy)}%`);
+                document.getElementById('next-construction-btn').style.display = 'inline-block';
+            } else {
+                showCelebration('🔧 Sigue Intentando', `Precisión: ${Math.round(accuracy)}%. Necesitas al menos 60%`);
+            }
+            
+            updateConstructionDisplay();
+        }
+
+        function nextConstructionProject() {
+            constructionLevel++;
+            document.getElementById('next-construction-btn').style.display = 'none';
+            
+            if (constructionLevel <= constructionProjects.length) {
+                clearConstruction();
+                loadConstructionProject();
+                updateConstructionDisplay();
+            } else {
+                showCelebration('🎉 ¡Examen Completado!', `Puntuación final: ${constructionScore}/500`);
+            }
+        }
+
+        function updateConstructionDisplay() {
+            document.getElementById('construction-score').textContent = `Puntuación: ${constructionScore}`;
+            document.getElementById('construction-level').textContent = `Proyecto: ${constructionLevel}/${constructionProjects.length}`;
+        }
+
+        // Drag and Drop para piezas de construcción
+        document.addEventListener('DOMContentLoaded', function() {
+            const pieces = document.querySelectorAll('.construction-piece');
+            
+            pieces.forEach(piece => {
+                piece.addEventListener('dragstart', function(e) {
+                    e.dataTransfer.setData('text/plain', this.dataset.type);
+                    this.classList.add('dragging');
+                });
+                
+                piece.addEventListener('dragend', function(e) {
+                    this.classList.remove('dragging');
+                });
+            });
+        });
+
+        // Funciones de celebración
+        function showCelebration(title, message) {
+            document.getElementById('celebration-title').textContent = title;
+            document.getElementById('celebration-message').textContent = message;
+            document.getElementById('celebration').style.display = 'flex';
+        }
+
+        function hideCelebration() {
+            document.getElementById('celebration').style.display = 'none';
+        }
+
+        // Auto-avance en campos de código
+        document.addEventListener('input', function(e) {
+            if (e.target.classList.contains('code-digit')) {
+                if (e.target.value.length === 1) {
+                    const nextInput = e.target.nextElementSibling;
+                    if (nextInput && nextInput.classList.contains('code-digit')) {
+                        nextInput.focus();
+                    }
+                }
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9810e43142d9b4f0',t:'MTc1ODE5OTAxMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

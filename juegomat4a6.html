@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juegos Divertidos - Clasificación y Bingo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .game-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .game-card {
+            background: linear-gradient(135deg, #ff6b6b, #feca57);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            font-family: inherit;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .game-card.classification {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .game-card.bingo {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+        }
+
+        .game-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .game-title {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+
+        .game-description {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Juego de Clasificación */
+        .classification-game {
+            display: none;
+        }
+
+        .shapes-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 30px 0;
+            min-height: 120px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            border: 3px dashed #dee2e6;
+        }
+
+        .shape {
+            width: 80px;
+            height: 80px;
+            cursor: grab;
+            transition: transform 0.3s ease;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            user-select: none;
+        }
+
+        .shape:hover {
+            transform: scale(1.1);
+        }
+
+        .shape.dragging {
+            transform: rotate(5deg) scale(1.1);
+            opacity: 0.8;
+        }
+
+        .classification-zones {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .drop-zone {
+            background: #e9ecef;
+            border: 3px dashed #adb5bd;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            min-height: 150px;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .drop-zone.drag-over {
+            background: #d4edda;
+            border-color: #28a745;
+            transform: scale(1.05);
+        }
+
+        .drop-zone h3 {
+            margin-bottom: 15px;
+            color: #495057;
+            font-size: 1.3rem;
+        }
+
+        .zone-shapes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        /* Juego de Bingo */
+        .bingo-game {
+            display: none;
+        }
+
+        .bingo-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            max-width: 400px;
+            margin: 30px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .bingo-cell {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 4px solid transparent;
+        }
+
+        .bingo-cell:hover {
+            transform: scale(1.05);
+        }
+
+        .bingo-cell.marked {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border-color: #ffd700;
+            transform: scale(0.95);
+        }
+
+        .bingo-cell .animal {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .number-caller {
+            text-align: center;
+            margin: 30px 0;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .called-number {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .call-btn {
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .call-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .call-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn.back {
+            background: #6c757d;
+        }
+
+        .score-display {
+            text-align: center;
+            font-size: 1.5rem;
+            color: #495057;
+            margin: 20px 0;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 15px;
+        }
+
+        .celebration {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .celebration-content {
+            background: white;
+            padding: 50px;
+            border-radius: 25px;
+            text-align: center;
+            animation: bounce 0.5s ease;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-30px); }
+            60% { transform: translateY(-15px); }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+            
+            .bingo-board {
+                max-width: 300px;
+            }
+            
+            .shape {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Examen de Nivel 📋</h1>
+            <p>Evalúa el nivel de aprendizaje de tu hijo de 4 a 6 años</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Selector de Juegos -->
+            <div id="game-selection">
+                <div class="game-selector">
+                    <button class="game-card classification" onclick="startClassificationGame()">
+                        <div class="game-icon">🔷🔴🟡</div>
+                        <div class="game-title">Examen de Clasificación</div>
+                        <div class="game-description">Evalúa habilidades de organización y lógica</div>
+                    </button>
+                    
+                    <button class="game-card bingo" onclick="startBingoGame()">
+                        <div class="game-icon">🎯🔢</div>
+                        <div class="game-title">Examen de Números</div>
+                        <div class="game-description">Evalúa reconocimiento numérico y atención</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Juego de Clasificación -->
+            <div id="classification-game" class="classification-game">
+                <h2 style="text-align: center; color: #495057; margin-bottom: 20px;">
+                    📋 Examen de Clasificación 📋
+                </h2>
+                
+                <div class="score-display">
+                    <span id="classification-score">Puntuación: 0</span> | 
+                    <span id="classification-level">Nivel: 1</span>
+                </div>
+
+                <p style="text-align: center; font-size: 1.2rem; color: #6c757d; margin-bottom: 20px;">
+                    ¡Arrastra las formas a su lugar correcto!
+                </p>
+
+                <div id="shapes-container" class="shapes-container"></div>
+
+                <div id="classification-zones" class="classification-zones"></div>
+
+                <div class="controls">
+                    <button class="btn back" onclick="goBackToSelection()">← Volver</button>
+                    <button class="btn" onclick="nextClassificationLevel()">Siguiente Nivel →</button>
+                </div>
+            </div>
+
+            <!-- Juego de Bingo -->
+            <div id="bingo-game" class="bingo-game">
+                <h2 style="text-align: center; color: #495057; margin-bottom: 20px;">
+                    📊 Examen de Números 📊
+                </h2>
+
+                <div class="number-caller">
+                    <h3>Número llamado:</h3>
+                    <div id="called-number" class="called-number">¡Empezar!</div>
+                    <button id="call-btn" class="call-btn" onclick="callNumber()">🎲 Llamar Número</button>
+                </div>
+
+                <div id="bingo-board" class="bingo-board"></div>
+
+                <div class="score-display">
+                    <span id="bingo-score">Números encontrados: 0/9</span>
+                </div>
+
+                <div class="controls">
+                    <button class="btn back" onclick="goBackToSelection()">← Volver</button>
+                    <button class="btn" onclick="resetBingo()">🔄 Nuevo Juego</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Celebración -->
+    <div id="celebration" class="celebration">
+        <div class="celebration-content">
+            <h2 id="celebration-title">🎉 ¡Felicidades! 🎉</h2>
+            <p id="celebration-message">¡Eres increíble!</p>
+            <button class="btn" onclick="hideCelebration()">¡Continuar!</button>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let classificationScore = 0;
+        let classificationLevel = 1;
+        let bingoNumbers = [];
+        let calledNumbers = [];
+        let markedCells = 0;
+
+        // Datos para el juego de clasificación
+        const shapes = [
+            { type: 'circle', color: 'red', symbol: '🔴' },
+            { type: 'circle', color: 'blue', symbol: '🔵' },
+            { type: 'circle', color: 'yellow', symbol: '🟡' },
+            { type: 'square', color: 'red', symbol: '🟥' },
+            { type: 'square', color: 'blue', symbol: '🟦' },
+            { type: 'square', color: 'yellow', symbol: '🟨' },
+            { type: 'triangle', color: 'red', symbol: '🔺' },
+            { type: 'triangle', color: 'blue', symbol: '🔹' },
+            { type: 'triangle', color: 'yellow', symbol: '🔸' }
+        ];
+
+        const animals = ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨'];
+
+        // Funciones del selector de juegos
+        function startClassificationGame() {
+            document.getElementById('game-selection').style.display = 'none';
+            document.getElementById('classification-game').style.display = 'block';
+            initClassificationGame();
+        }
+
+        function startBingoGame() {
+            document.getElementById('game-selection').style.display = 'none';
+            document.getElementById('bingo-game').style.display = 'block';
+            initBingoGame();
+        }
+
+        function goBackToSelection() {
+            document.getElementById('classification-game').style.display = 'none';
+            document.getElementById('bingo-game').style.display = 'none';
+            document.getElementById('game-selection').style.display = 'block';
+        }
+
+        // Juego de Clasificación
+        function initClassificationGame() {
+            classificationScore = 0;
+            classificationLevel = 1;
+            updateClassificationDisplay();
+            generateClassificationLevel();
+        }
+
+        function generateClassificationLevel() {
+            const container = document.getElementById('shapes-container');
+            const zonesContainer = document.getElementById('classification-zones');
+            
+            // Limpiar contenedores
+            container.innerHTML = '';
+            zonesContainer.innerHTML = '';
+
+            // Generar formas aleatorias para el nivel
+            const levelShapes = [];
+            const numShapes = Math.min(3 + classificationLevel, 6);
+            
+            for (let i = 0; i < numShapes; i++) {
+                const randomShape = shapes[Math.floor(Math.random() * shapes.length)];
+                levelShapes.push({...randomShape, id: i});
+            }
+
+            // Crear elementos arrastrables
+            levelShapes.forEach(shape => {
+                const shapeElement = document.createElement('div');
+                shapeElement.className = 'shape';
+                shapeElement.draggable = true;
+                shapeElement.innerHTML = shape.symbol;
+                shapeElement.dataset.type = shape.type;
+                shapeElement.dataset.color = shape.color;
+                shapeElement.dataset.id = shape.id;
+                
+                shapeElement.addEventListener('dragstart', handleDragStart);
+                shapeElement.addEventListener('dragend', handleDragEnd);
+                
+                container.appendChild(shapeElement);
+            });
+
+            // Crear zonas de clasificación
+            const criteria = classificationLevel <= 2 ? 'color' : 'type';
+            const zones = criteria === 'color' ? 
+                ['red', 'blue', 'yellow'] : 
+                ['circle', 'square', 'triangle'];
+
+            zones.forEach(zone => {
+                const zoneElement = document.createElement('div');
+                zoneElement.className = 'drop-zone';
+                zoneElement.dataset.zone = zone;
+                
+                const title = document.createElement('h3');
+                title.textContent = criteria === 'color' ? 
+                    (zone === 'red' ? '🔴 Rojos' : zone === 'blue' ? '🔵 Azules' : '🟡 Amarillos') :
+                    (zone === 'circle' ? '⭕ Círculos' : zone === 'square' ? '⬜ Cuadrados' : '🔺 Triángulos');
+                
+                const shapesContainer = document.createElement('div');
+                shapesContainer.className = 'zone-shapes';
+                
+                zoneElement.appendChild(title);
+                zoneElement.appendChild(shapesContainer);
+                
+                zoneElement.addEventListener('dragover', handleDragOver);
+                zoneElement.addEventListener('drop', handleDrop);
+                
+                zonesContainer.appendChild(zoneElement);
+            });
+        }
+
+        function handleDragStart(e) {
+            e.dataTransfer.setData('text/plain', e.target.dataset.id);
+            e.target.classList.add('dragging');
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+            
+            const shapeId = e.dataTransfer.getData('text/plain');
+            const shapeElement = document.querySelector(`[data-id="${shapeId}"]`);
+            const dropZone = e.currentTarget;
+            const criteria = classificationLevel <= 2 ? 'color' : 'type';
+            
+            const isCorrect = shapeElement.dataset[criteria] === dropZone.dataset.zone;
+            
+            if (isCorrect) {
+                // Mover la forma a la zona correcta
+                const shapesContainer = dropZone.querySelector('.zone-shapes');
+                shapeElement.style.width = '60px';
+                shapeElement.style.height = '60px';
+                shapeElement.draggable = false;
+                shapesContainer.appendChild(shapeElement);
+                
+                classificationScore += 10;
+                updateClassificationDisplay();
+                
+                // Verificar si se completó el nivel
+                if (document.getElementById('shapes-container').children.length === 0) {
+                    setTimeout(() => {
+                        showCelebration('¡Nivel Completado!', '¡Excelente clasificación!');
+                    }, 500);
+                }
+            } else {
+                // Animación de error
+                shapeElement.style.animation = 'shake 0.5s ease';
+                setTimeout(() => {
+                    shapeElement.style.animation = '';
+                }, 500);
+            }
+        }
+
+        function nextClassificationLevel() {
+            classificationLevel++;
+            generateClassificationLevel();
+        }
+
+        function updateClassificationDisplay() {
+            document.getElementById('classification-score').textContent = `Puntuación: ${classificationScore}`;
+            document.getElementById('classification-level').textContent = `Nivel: ${classificationLevel}`;
+        }
+
+        // Juego de Bingo
+        function initBingoGame() {
+            bingoNumbers = [];
+            calledNumbers = [];
+            markedCells = 0;
+            
+            // Generar números aleatorios del 1 al 9
+            const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+            bingoNumbers = [...numbers].sort(() => Math.random() - 0.5);
+            
+            generateBingoBoard();
+            document.getElementById('called-number').textContent = '¡Empezar!';
+            document.getElementById('call-btn').disabled = false;
+            updateBingoScore();
+        }
+
+        function generateBingoBoard() {
+            const board = document.getElementById('bingo-board');
+            board.innerHTML = '';
+            
+            bingoNumbers.forEach((number, index) => {
+                const cell = document.createElement('div');
+                cell.className = 'bingo-cell';
+                cell.dataset.number = number;
+                
+                const animal = document.createElement('div');
+                animal.className = 'animal';
+                animal.textContent = animals[number - 1];
+                
+                const numberDiv = document.createElement('div');
+                numberDiv.textContent = number;
+                
+                cell.appendChild(animal);
+                cell.appendChild(numberDiv);
+                
+                cell.addEventListener('click', () => markCell(cell, number));
+                
+                board.appendChild(cell);
+            });
+        }
+
+        function callNumber() {
+            if (calledNumbers.length >= 9) return;
+            
+            let availableNumbers = bingoNumbers.filter(num => !calledNumbers.includes(num));
+            if (availableNumbers.length === 0) return;
+            
+            const randomNumber = availableNumbers[Math.floor(Math.random() * availableNumbers.length)];
+            calledNumbers.push(randomNumber);
+            
+            document.getElementById('called-number').textContent = randomNumber;
+            
+            // Destacar el número en el tablero
+            const cells = document.querySelectorAll('.bingo-cell');
+            cells.forEach(cell => {
+                if (parseInt(cell.dataset.number) === randomNumber) {
+                    cell.style.animation = 'bounce 1s ease';
+                    setTimeout(() => {
+                        cell.style.animation = '';
+                    }, 1000);
+                }
+            });
+            
+            if (calledNumbers.length >= 9) {
+                document.getElementById('call-btn').disabled = true;
+            }
+        }
+
+        function markCell(cell, number) {
+            if (!calledNumbers.includes(number) || cell.classList.contains('marked')) return;
+            
+            cell.classList.add('marked');
+            markedCells++;
+            updateBingoScore();
+            
+            if (markedCells === 9) {
+                setTimeout(() => {
+                    showCelebration('¡BINGO!', '¡Has encontrado todos los números!');
+                }, 500);
+            }
+        }
+
+        function updateBingoScore() {
+            document.getElementById('bingo-score').textContent = `Números encontrados: ${markedCells}/9`;
+        }
+
+        function resetBingo() {
+            initBingoGame();
+        }
+
+        // Funciones de celebración
+        function showCelebration(title, message) {
+            document.getElementById('celebration-title').textContent = title;
+            document.getElementById('celebration-message').textContent = message;
+            document.getElementById('celebration').style.display = 'flex';
+        }
+
+        function hideCelebration() {
+            document.getElementById('celebration').style.display = 'none';
+        }
+
+        // CSS para animaciones adicionales
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-5px); }
+                75% { transform: translateX(5px); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9810d23f6113b4f0',t:'MTc1ODE5ODI3Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

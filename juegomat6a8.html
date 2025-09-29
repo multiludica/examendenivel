@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen de Nivel - La Tiendita y Tangram</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .game-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .game-card {
+            background: linear-gradient(135deg, #ff6b6b, #feca57);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            font-family: inherit;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .game-card.store {
+            background: linear-gradient(135deg, #00d2d3, #54a0ff);
+        }
+
+        .game-card.tangram {
+            background: linear-gradient(135deg, #5f27cd, #341f97);
+        }
+
+        .game-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .game-title {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+
+        .game-description {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Juego de La Tiendita */
+        .store-game {
+            display: none;
+        }
+
+        .store-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .product {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            border: 3px solid transparent;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .product:hover {
+            transform: scale(1.05);
+            border-color: #feca57;
+        }
+
+        .product.selected {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+
+        .product-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .product-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #495057;
+        }
+
+        .product-price {
+            color: #28a745;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .shopping-cart {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .cart-total {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .money-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .coins-bills {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .money-item {
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .money-item:hover {
+            border-color: #feca57;
+            transform: scale(1.05);
+        }
+
+        .money-item.selected {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+
+        /* Juego de Tangram */
+        .tangram-game {
+            display: none;
+        }
+
+        .tangram-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .tangram-pieces {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            min-height: 400px;
+        }
+
+        .tangram-target {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .target-shape {
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            border: 3px dashed #adb5bd;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8rem;
+            background: #f8f9fa;
+        }
+
+        .tangram-piece {
+            width: 60px;
+            height: 60px;
+            position: absolute;
+            cursor: grab;
+            transition: transform 0.3s ease;
+            border: 2px solid #333;
+            user-select: none;
+        }
+
+        .tangram-piece:hover {
+            transform: scale(1.1);
+        }
+
+        .tangram-piece.dragging {
+            transform: rotate(5deg) scale(1.1);
+            opacity: 0.8;
+            z-index: 1000;
+        }
+
+        .piece-large-triangle-1 { background: #ff6b6b; }
+        .piece-large-triangle-2 { background: #4ecdc4; }
+        .piece-medium-triangle { background: #45b7d1; }
+        .piece-small-triangle-1 { background: #96ceb4; }
+        .piece-small-triangle-2 { background: #feca57; }
+        .piece-square { background: #ff9ff3; }
+        .piece-parallelogram { background: #54a0ff; }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn.back {
+            background: #6c757d;
+        }
+
+        .btn.success {
+            background: linear-gradient(45deg, #28a745, #20c997);
+        }
+
+        .score-display {
+            text-align: center;
+            font-size: 1.5rem;
+            color: #495057;
+            margin: 20px 0;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 15px;
+        }
+
+        .question-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .input-group input {
+            padding: 10px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-family: inherit;
+            width: 100px;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .celebration {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .celebration-content {
+            background: white;
+            padding: 50px;
+            border-radius: 25px;
+            text-align: center;
+            animation: bounce 0.5s ease;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-30px); }
+            60% { transform: translateY(-15px); }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+            
+            .store-layout,
+            .tangram-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .tangram-piece {
+                width: 50px;
+                height: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Examen de Nivel 📋</h1>
+            <p>Evalúa el nivel de aprendizaje de tu hijo de 6 a 8 años</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Selector de Exámenes -->
+            <div id="game-selection">
+                <div class="game-selector">
+                    <button class="game-card store" onclick="startStoreGame()">
+                        <div class="game-icon">🛒💰</div>
+                        <div class="game-title">Examen de La Tiendita</div>
+                        <div class="game-description">Evalúa habilidades matemáticas y manejo de dinero</div>
+                    </button>
+                    
+                    <button class="game-card tangram" onclick="startTangramGame()">
+                        <div class="game-icon">🔷🧩</div>
+                        <div class="game-title">Examen de Tangram</div>
+                        <div class="game-description">Evalúa habilidades espaciales y geométricas</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Examen de La Tiendita -->
+            <div id="store-game" class="store-game">
+                <h2 style="text-align: center; color: #495057; margin-bottom: 20px;">
+                    🛒 Examen de La Tiendita 🛒
+                </h2>
+                
+                <div class="score-display">
+                    <span id="store-score">Puntuación: 0</span> | 
+                    <span id="store-level">Pregunta: 1/5</span>
+                </div>
+
+                <div class="store-layout">
+                    <div>
+                        <h3 style="margin-bottom: 15px; color: #495057;">🏪 Productos Disponibles</h3>
+                        <div id="products-grid" class="products-grid"></div>
+                    </div>
+                    
+                    <div>
+                        <div class="shopping-cart">
+                            <h3 style="margin-bottom: 15px; color: #495057;">🛒 Tu Carrito</h3>
+                            <div id="cart-items"></div>
+                            <div id="cart-total" class="cart-total">Total: $0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="question-section">
+                    <h3 id="store-question">Compra los productos que se te piden:</h3>
+                    <div id="store-task"></div>
+                    
+                    <div class="money-section">
+                        <h4>💰 Paga con este dinero:</h4>
+                        <div id="money-available" class="coins-bills"></div>
+                        
+                        <div class="input-group">
+                            <label>¿Cuánto pagas?</label>
+                            <input type="number" id="payment-input" placeholder="0">
+                            <span>pesos</span>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>¿Cuánto cambio recibes?</label>
+                            <input type="number" id="change-input" placeholder="0">
+                            <span>pesos</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn back" onclick="goBackToSelection()">← Volver</button>
+                    <button class="btn success" onclick="checkStoreAnswer()">✓ Verificar Respuesta</button>
+                    <button class="btn" onclick="nextStoreQuestion()" id="next-store-btn" style="display: none;">Siguiente →</button>
+                </div>
+            </div>
+
+            <!-- Examen de Tangram -->
+            <div id="tangram-game" class="tangram-game">
+                <h2 style="text-align: center; color: #495057; margin-bottom: 20px;">
+                    🔷 Examen de Tangram 🔷
+                </h2>
+                
+                <div class="score-display">
+                    <span id="tangram-score">Puntuación: 0</span> | 
+                    <span id="tangram-level">Figura: 1/5</span>
+                </div>
+
+                <div class="tangram-layout">
+                    <div>
+                        <h3 style="margin-bottom: 15px; color: #495057;">🧩 Piezas del Tangram</h3>
+                        <div id="tangram-pieces" class="tangram-pieces" style="position: relative;"></div>
+                    </div>
+                    
+                    <div class="tangram-target">
+                        <h3 style="margin-bottom: 15px; color: #495057;">🎯 Forma esta figura:</h3>
+                        <div id="target-shape" class="target-shape"></div>
+                        <p id="shape-name" style="font-size: 1.2rem; color: #6c757d;"></p>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn back" onclick="goBackToSelection()">← Volver</button>
+                    <button class="btn" onclick="resetTangramPieces()">🔄 Reiniciar Piezas</button>
+                    <button class="btn success" onclick="checkTangramSolution()">✓ Verificar Figura</button>
+                    <button class="btn" onclick="nextTangramShape()" id="next-tangram-btn" style="display: none;">Siguiente →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Celebración -->
+    <div id="celebration" class="celebration">
+        <div class="celebration-content">
+            <h2 id="celebration-title">🎉 ¡Excelente! 🎉</h2>
+            <p id="celebration-message">¡Respuesta correcta!</p>
+            <button class="btn" onclick="hideCelebration()">¡Continuar!</button>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let storeScore = 0;
+        let storeLevel = 1;
+        let tangramScore = 0;
+        let tangramLevel = 1;
+        let currentCart = [];
+        let currentTask = {};
+
+        // Datos de productos
+        const products = [
+            { id: 1, name: 'Manzana', price: 5, icon: '🍎' },
+            { id: 2, name: 'Plátano', price: 3, icon: '🍌' },
+            { id: 3, name: 'Pan', price: 8, icon: '🍞' },
+            { id: 4, name: 'Leche', price: 12, icon: '🥛' },
+            { id: 5, name: 'Galletas', price: 15, icon: '🍪' },
+            { id: 6, name: 'Jugo', price: 10, icon: '🧃' },
+            { id: 7, name: 'Yogurt', price: 7, icon: '🥛' },
+            { id: 8, name: 'Cereal', price: 20, icon: '🥣' }
+        ];
+
+        // Tareas de compra
+        const storeTasks = [
+            { items: [1, 2], payment: 10, description: 'Compra 1 manzana y 1 plátano' },
+            { items: [3, 4], payment: 25, description: 'Compra 1 pan y 1 leche' },
+            { items: [5, 6], payment: 30, description: 'Compra 1 paquete de galletas y 1 jugo' },
+            { items: [1, 7, 2], payment: 20, description: 'Compra 1 manzana, 1 yogurt y 1 plátano' },
+            { items: [8, 6], payment: 35, description: 'Compra 1 cereal y 1 jugo' }
+        ];
+
+        // Figuras del tangram
+        const tangramShapes = [
+            { name: 'Casa', icon: '🏠' },
+            { name: 'Pez', icon: '🐟' },
+            { name: 'Gato', icon: '🐱' },
+            { name: 'Barco', icon: '⛵' },
+            { name: 'Pájaro', icon: '🐦' }
+        ];
+
+        // Funciones del selector
+        function startStoreGame() {
+            document.getElementById('game-selection').style.display = 'none';
+            document.getElementById('store-game').style.display = 'block';
+            initStoreGame();
+        }
+
+        function startTangramGame() {
+            document.getElementById('game-selection').style.display = 'none';
+            document.getElementById('tangram-game').style.display = 'block';
+            initTangramGame();
+        }
+
+        function goBackToSelection() {
+            document.getElementById('store-game').style.display = 'none';
+            document.getElementById('tangram-game').style.display = 'none';
+            document.getElementById('game-selection').style.display = 'block';
+        }
+
+        // Juego de La Tiendita
+        function initStoreGame() {
+            storeScore = 0;
+            storeLevel = 1;
+            currentCart = [];
+            generateProducts();
+            loadStoreTask();
+            updateStoreDisplay();
+        }
+
+        function generateProducts() {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = '';
+            
+            products.forEach(product => {
+                const productDiv = document.createElement('div');
+                productDiv.className = 'product';
+                productDiv.onclick = () => addToCart(product);
+                
+                productDiv.innerHTML = `
+                    <div class="product-icon">${product.icon}</div>
+                    <div class="product-name">${product.name}</div>
+                    <div class="product-price">$${product.price}</div>
+                `;
+                
+                grid.appendChild(productDiv);
+            });
+        }
+
+        function loadStoreTask() {
+            const task = storeTasks[storeLevel - 1];
+            currentTask = task;
+            
+            document.getElementById('store-task').innerHTML = `
+                <p style="font-size: 1.2rem; color: #495057; margin: 15px 0;">
+                    📝 ${task.description}
+                </p>
+            `;
+            
+            // Generar dinero disponible
+            const moneyDiv = document.getElementById('money-available');
+            moneyDiv.innerHTML = '';
+            
+            const bills = [20, 10, 5];
+            const coins = [2, 1];
+            
+            [...bills, ...coins].forEach(value => {
+                if (value <= task.payment) {
+                    const moneyItem = document.createElement('div');
+                    moneyItem.className = 'money-item';
+                    moneyItem.innerHTML = `
+                        <div style="font-size: 1.5rem;">${value >= 5 ? '💵' : '🪙'}</div>
+                        <div>$${value}</div>
+                    `;
+                    moneyDiv.appendChild(moneyItem);
+                }
+            });
+        }
+
+        function addToCart(product) {
+            const existingItem = currentCart.find(item => item.id === product.id);
+            
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                currentCart.push({ ...product, quantity: 1 });
+            }
+            
+            updateCart();
+        }
+
+        function updateCart() {
+            const cartDiv = document.getElementById('cart-items');
+            const totalDiv = document.getElementById('cart-total');
+            
+            cartDiv.innerHTML = '';
+            let total = 0;
+            
+            currentCart.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'cart-item';
+                itemDiv.innerHTML = `
+                    <span>${item.icon} ${item.name} x${item.quantity}</span>
+                    <span>$${item.price * item.quantity}</span>
+                `;
+                cartDiv.appendChild(itemDiv);
+                total += item.price * item.quantity;
+            });
+            
+            totalDiv.textContent = `Total: $${total}`;
+        }
+
+        function checkStoreAnswer() {
+            const task = currentTask;
+            const requiredItems = task.items;
+            const payment = parseInt(document.getElementById('payment-input').value) || 0;
+            const change = parseInt(document.getElementById('change-input').value) || 0;
+            
+            // Verificar productos correctos
+            let correctItems = true;
+            const cartTotal = currentCart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const expectedTotal = requiredItems.reduce((sum, id) => sum + products.find(p => p.id === id).price, 0);
+            
+            if (cartTotal !== expectedTotal) {
+                correctItems = false;
+            }
+            
+            // Verificar cálculos
+            const correctPayment = payment >= expectedTotal && payment <= task.payment;
+            const correctChange = change === (payment - expectedTotal);
+            
+            if (correctItems && correctPayment && correctChange) {
+                storeScore += 20;
+                showCelebration('¡Correcto!', '¡Excelente cálculo matemático!');
+                document.getElementById('next-store-btn').style.display = 'inline-block';
+            } else {
+                showCelebration('Intenta de nuevo', 'Revisa los productos, el pago y el cambio');
+            }
+            
+            updateStoreDisplay();
+        }
+
+        function nextStoreQuestion() {
+            storeLevel++;
+            currentCart = [];
+            document.getElementById('payment-input').value = '';
+            document.getElementById('change-input').value = '';
+            document.getElementById('next-store-btn').style.display = 'none';
+            
+            if (storeLevel <= storeTasks.length) {
+                loadStoreTask();
+                updateCart();
+                updateStoreDisplay();
+            } else {
+                showCelebration('¡Examen Completado!', `Puntuación final: ${storeScore}/100`);
+            }
+        }
+
+        function updateStoreDisplay() {
+            document.getElementById('store-score').textContent = `Puntuación: ${storeScore}`;
+            document.getElementById('store-level').textContent = `Pregunta: ${storeLevel}/${storeTasks.length}`;
+        }
+
+        // Juego de Tangram
+        function initTangramGame() {
+            tangramScore = 0;
+            tangramLevel = 1;
+            createTangramPieces();
+            loadTangramShape();
+            updateTangramDisplay();
+        }
+
+        function createTangramPieces() {
+            const container = document.getElementById('tangram-pieces');
+            container.innerHTML = '';
+            
+            const pieces = [
+                { class: 'piece-large-triangle-1', shape: 'triangle' },
+                { class: 'piece-large-triangle-2', shape: 'triangle' },
+                { class: 'piece-medium-triangle', shape: 'triangle' },
+                { class: 'piece-small-triangle-1', shape: 'triangle' },
+                { class: 'piece-small-triangle-2', shape: 'triangle' },
+                { class: 'piece-square', shape: 'square' },
+                { class: 'piece-parallelogram', shape: 'parallelogram' }
+            ];
+            
+            pieces.forEach((piece, index) => {
+                const pieceDiv = document.createElement('div');
+                pieceDiv.className = `tangram-piece ${piece.class}`;
+                pieceDiv.style.left = `${(index % 4) * 80 + 20}px`;
+                pieceDiv.style.top = `${Math.floor(index / 4) * 80 + 20}px`;
+                pieceDiv.draggable = true;
+                
+                pieceDiv.addEventListener('dragstart', handleTangramDragStart);
+                pieceDiv.addEventListener('dragend', handleTangramDragEnd);
+                
+                container.appendChild(pieceDiv);
+            });
+        }
+
+        function loadTangramShape() {
+            const shape = tangramShapes[tangramLevel - 1];
+            document.getElementById('target-shape').textContent = shape.icon;
+            document.getElementById('shape-name').textContent = shape.name;
+        }
+
+        function handleTangramDragStart(e) {
+            e.dataTransfer.setData('text/plain', '');
+            e.target.classList.add('dragging');
+        }
+
+        function handleTangramDragEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+
+        function resetTangramPieces() {
+            createTangramPieces();
+        }
+
+        function checkTangramSolution() {
+            // Simulación de verificación (en un caso real sería más complejo)
+            const pieces = document.querySelectorAll('.tangram-piece');
+            let piecesInTarget = 0;
+            
+            pieces.forEach(piece => {
+                const rect = piece.getBoundingClientRect();
+                const targetRect = document.getElementById('target-shape').getBoundingClientRect();
+                
+                if (rect.left > targetRect.left - 50 && rect.left < targetRect.right + 50 &&
+                    rect.top > targetRect.top - 50 && rect.top < targetRect.bottom + 50) {
+                    piecesInTarget++;
+                }
+            });
+            
+            if (piecesInTarget >= 5) { // Al menos 5 piezas cerca del objetivo
+                tangramScore += 20;
+                showCelebration('¡Figura Completada!', '¡Excelente habilidad espacial!');
+                document.getElementById('next-tangram-btn').style.display = 'inline-block';
+            } else {
+                showCelebration('Sigue intentando', 'Mueve más piezas hacia la figura objetivo');
+            }
+            
+            updateTangramDisplay();
+        }
+
+        function nextTangramShape() {
+            tangramLevel++;
+            document.getElementById('next-tangram-btn').style.display = 'none';
+            
+            if (tangramLevel <= tangramShapes.length) {
+                resetTangramPieces();
+                loadTangramShape();
+                updateTangramDisplay();
+            } else {
+                showCelebration('¡Examen Completado!', `Puntuación final: ${tangramScore}/100`);
+            }
+        }
+
+        function updateTangramDisplay() {
+            document.getElementById('tangram-score').textContent = `Puntuación: ${tangramScore}`;
+            document.getElementById('tangram-level').textContent = `Figura: ${tangramLevel}/${tangramShapes.length}`;
+        }
+
+        // Funciones de celebración
+        function showCelebration(title, message) {
+            document.getElementById('celebration-title').textContent = title;
+            document.getElementById('celebration-message').textContent = message;
+            document.getElementById('celebration').style.display = 'flex';
+        }
+
+        function hideCelebration() {
+            document.getElementById('celebration').style.display = 'none';
+        }
+
+        // Hacer las piezas del tangram arrastrables con mouse
+        document.addEventListener('DOMContentLoaded', function() {
+            let isDragging = false;
+            let currentPiece = null;
+            let offset = { x: 0, y: 0 };
+
+            document.addEventListener('mousedown', function(e) {
+                if (e.target.classList.contains('tangram-piece')) {
+                    isDragging = true;
+                    currentPiece = e.target;
+                    currentPiece.classList.add('dragging');
+                    
+                    const rect = currentPiece.getBoundingClientRect();
+                    offset.x = e.clientX - rect.left;
+                    offset.y = e.clientY - rect.top;
+                    
+                    e.preventDefault();
+                }
+            });
+
+            document.addEventListener('mousemove', function(e) {
+                if (isDragging && currentPiece) {
+                    const container = document.getElementById('tangram-pieces');
+                    const containerRect = container.getBoundingClientRect();
+                    
+                    currentPiece.style.left = (e.clientX - containerRect.left - offset.x) + 'px';
+                    currentPiece.style.top = (e.clientY - containerRect.top - offset.y) + 'px';
+                }
+            });
+
+            document.addEventListener('mouseup', function() {
+                if (isDragging && currentPiece) {
+                    currentPiece.classList.remove('dragging');
+                    isDragging = false;
+                    currentPiece = null;
+                }
+            });
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9810dbc8411bb4f0',t:'MTc1ODE5ODY2Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

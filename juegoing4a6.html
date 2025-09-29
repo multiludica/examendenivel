@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen de Desarrollo Infantil (4-6 años)</title>
+<style>
+
+        * {
+
+            margin: 0;
+
+            padding: 0;
+
+            box-sizing: border-box;
+
+        }
+
+        body {
+
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 50%, #6c5ce7 100%);
+
+            min-height: 100vh;
+
+            padding: 20px;
+
+        }
+
+        .container {
+
+            max-width: 1200px;
+
+            margin: 0 auto;
+
+            background: white;
+
+            border-radius: 25px;
+
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+
+            overflow: hidden;
+
+        }
+
+        .header {
+
+            background: linear-gradient(45deg, #fd79a8, #fdcb6e);
+
+            padding: 30px;
+
+            text-align: center;
+
+            color: white;
+
+        }
+
+        .header h1 {
+
+            font-size: 2.5rem;
+
+            margin-bottom: 10px;
+
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+
+        }
+
+        .subtitle {
+
+            font-size: 1.3rem;
+
+            margin-bottom: 15px;
+
+            opacity: 0.9;
+
+        }
+
+        .age-badge {
+
+            background: rgba(255,255,255,0.2);
+
+            padding: 10px 20px;
+
+            border-radius: 20px;
+
+            font-size: 1.2rem;
+
+            display: inline-block;
+
+        }
+
+        .main-content {
+
+            padding: 40px;
+
+        }
+
+        .game-selector {
+
+            display: grid;
+
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+
+            gap: 30px;
+
+            margin-bottom: 40px;
+
+        }
+
+        .game-card {
+
+            border-radius: 25px;
+
+            padding: 40px;
+
+            text-align: center;
+
+            color: white;
+
+            cursor: pointer;
+
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+            border: none;
+
+            font-family: inherit;
+
+            position: relative;
+
+            overflow: hidden;
+
+        }
+
+        .game-card:hover {
+
+            transform: translateY(-10px) scale(1.05);
+
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+
+        }
+
+        .game-card.letters {
+
+            background: linear-gradient(135deg, #ff7675, #fd79a8);
+
+        }
+
+        .game-card.numbers {
+
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+
+        }
+
+        .game-card.shapes {
+
+            background: linear-gradient(135deg, #55a3ff, #003d82);
+
+        }
+
+        .game-card.memory {
+
+            background: linear-gradient(135deg, #fd79a8, #fdcb6e);
+
+        }
+
+        .game-icon {
+
+            font-size: 4rem;
+
+            margin-bottom: 20px;
+
+            animation: bounce 2s infinite;
+
+        }
+
+        .game-title {
+
+            font-size: 1.8rem;
+
+            margin-bottom: 15px;
+
+            font-weight: bold;
+
+        }
+
+        .game-description {
+
+            font-size: 1.1rem;
+
+            opacity: 0.9;
+
+            line-height: 1.5;
+
+            margin-bottom: 15px;
+
+        }
+
+        .skills-tag {
+
+            background: rgba(255,255,255,0.3);
+
+            padding: 8px 15px;
+
+            border-radius: 15px;
+
+            font-size: 0.9rem;
+
+            display: inline-block;
+
+        }
+
+        /* Estilos de juegos */
+
+        .game-screen {
+
+            display: none;
+
+        }
+
+        .game-container {
+
+            background: linear-gradient(135deg, #ddd6fe, #c7d2fe);
+
+            border-radius: 20px;
+
+            padding: 30px;
+
+            margin: 20px 0;
+
+            text-align: center;
+
+        }
+
+        .score-display {
+
+            text-align: center;
+
+            font-size: 1.5rem;
+
+            color: #2c3e50;
+
+            margin: 20px 0;
+
+            background: #f8f9fa;
+
+            padding: 25px;
+
+            border-radius: 20px;
+
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+
+        }
+
+        .progress-stars {
+
+            display: flex;
+
+            justify-content: center;
+
+            gap: 15px;
+
+            margin: 20px 0;
+
+        }
+
+        .star {
+
+            font-size: 2.5rem;
+
+            color: #ffc107;
+
+            transition: all 0.3s ease;
+
+        }
+
+        .star.earned {
+
+            animation: starEarn 1s ease;
+
+        }
+
+        .question-area {
+
+            background: white;
+
+            border-radius: 20px;
+
+            padding: 40px;
+
+            margin: 30px 0;
+
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+
+        }
+
+        .question-text {
+
+            font-size: 2rem;
+
+            color: #2c3e50;
+
+            margin-bottom: 30px;
+
+            font-weight: bold;
+
+        }
+
+        .options-grid {
+
+            display: grid;
+
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+
+            gap: 20px;
+
+            margin: 30px 0;
+
+            max-width: 800px;
+
+            margin-left: auto;
+
+            margin-right: auto;
+
+        }
+
+        .option-item {
+
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+
+            color: white;
+
+            border: none;
+
+            border-radius: 20px;
+
+            padding: 30px 20px;
+
+            font-size: 2rem;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition: all 0.3s ease;
+
+            font-family: inherit;
+
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+
+        }
+
+        .option-item:hover {
+
+            transform: translateY(-5px) scale(1.05);
+
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+
+        }
+
+        .option-item.correct {
+
+            background: linear-gradient(135deg, #00b894, #00a085);
+
+            animation: celebration 0.8s ease;
+
+        }
+
+        .option-item.wrong {
+
+            background: linear-gradient(135deg, #e17055, #d63031);
+
+            animation: shake 0.5s ease;
+
+        }
+
+        .controls {
+
+            display: flex;
+
+            justify-content: center;
+
+            gap: 20px;
+
+            margin: 30px 0;
+
+            flex-wrap: wrap;
+
+        }
+
+        .btn {
+
+            background: linear-gradient(45deg, #6c5ce7, #5f3dc4);
+
+            color: white;
+
+            border: none;
+
+            border-radius: 25px;
+
+            padding: 15px 30px;
+
+            font-size: 1.1rem;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition: all 0.3s ease;
+
+            font-family: inherit;
+
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+
+        }
+
+        .btn:hover {
+
+            transform: translateY(-3px);
+
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+
+        }
+
+        .btn.back {
+
+            background: linear-gradient(45deg, #636e72, #2d3436);
+
+        }
+
+        .btn.success {
+
+            background: linear-gradient(45deg, #00b894, #00a085);
+
+        }
+
+        .btn.next {
+
+            background: linear-gradient(45deg, #fd79a8, #e84393);
+
+        }
+
+        .level-indicator {
+
+            background: rgba(116, 185, 255, 0.1);
+
+            border-left: 5px solid #74b9ff;
+
+            padding: 20px;
+
+            margin: 20px 0;
+
+            border-radius: 10px;
+
+            font-size: 1.2rem;
+
+            color: #2c3e50;
+
+        }
+
+        .celebration {
+
+            display: none;
+
+            position: fixed;
+
+            top: 0;
+
+            left: 0;
+
+            width: 100%;
+
+            height: 100%;
+
+            background: rgba(0,0,0,0.8);
+
+            z-index: 1000;
+
+            justify-content: center;
+
+            align-items: center;
+
+        }
+
+        .celebration-content {
+
+            background: white;
+
+            padding: 50px;
+
+            border-radius: 25px;
+
+            text-align: center;
+
+            animation: bounce 0.5s ease;
+
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+
+            max-width: 500px;
+
+        }
+
+        .celebration-content h2 {
+
+            color: #00b894;
+
+            margin-bottom: 20px;
+
+            font-size: 2.5rem;
+
+        }
+
+        .celebration-content p {
+
+            color: #636e72;
+
+            font-size: 1.3rem;
+
+            margin-bottom: 30px;
+
+        }
+
+        /* Animaciones */
+
+        @keyframes bounce {
+
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+
+            40% { transform: translateY(-20px); }
+
+            60% { transform: translateY(-10px); }
+
+        }
+
+        @keyframes celebration {
+
+            0% { transform: scale(1); }
+
+            50% { transform: scale(1.2) rotate(10deg); }
+
+            100% { transform: scale(1); }
+
+        }
+
+        @keyframes shake {
+
+            0%, 100% { transform: translateX(0); }
+
+            25% { transform: translateX(-10px); }
+
+            75% { transform: translateX(10px); }
+
+        }
+
+        @keyframes starEarn {
+
+            0% { transform: scale(0) rotate(0deg); }
+
+            50% { transform: scale(1.5) rotate(180deg); }
+
+            100% { transform: scale(1) rotate(360deg); }
+
+        }
+
+        @media (max-width: 768px) {
+
+            .main-content {
+
+                padding: 20px;
+
+            }
+
+            .game-selector {
+
+                grid-template-columns: 1fr;
+
+            }
+
+            .options-grid {
+
+                grid-template-columns: repeat(2, 1fr);
+
+            }
+
+            .question-text {
+
+                font-size: 1.5rem;
+
+            }
+
+            .option-item {
+
+                font-size: 1.5rem;
+
+                padding: 20px 15px;
+
+            }
+
+        }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+<h1>🎓 Evaluación de Desarrollo Infantil 🎓</h1>
+<p class="subtitle">Descubre las habilidades de tu pequeño</p>
+<div class="age-badge">👶 4-6 años 👶</div>
+</div>
+<div class="main-content">
+<!-- Selector de Áreas -->
+<div id="game-selection">
+<div class="game-selector">
+<button class="game-card letters" onclick="startLettersGame()">
+<div class="game-icon">🔤</div>
+<div class="game-title">Letras y Sonidos en Inglés</div>
+<div class="game-description">Reconoce letras del abecedario inglés y palabras básicas</div>
+<div class="skills-tag">English Letters • Vocabulary</div>
+</button>
+<button class="game-card numbers" onclick="startNumbersGame()">
+<div class="game-icon">🔢</div>
+<div class="game-title">Números en Inglés</div>
+<div class="game-description">Identifica números del 1 al 10 en inglés y cuenta objetos</div>
+<div class="skills-tag">English Numbers • Counting</div>
+</button>
+<button class="game-card shapes" onclick="startShapesGame()">
+<div class="game-icon">🔺</div>
+<div class="game-title">Formas y Colores en Inglés</div>
+<div class="game-description">Reconoce formas geométricas y colores en inglés</div>
+<div class="skills-tag">English Shapes • Colors</div>
+</button>
+<button class="game-card memory" onclick="startMemoryGame()">
+<div class="game-icon">🧠</div>
+<div class="game-title">Vocabulario en Inglés</div>
+<div class="game-description">Ejercita la memoria con palabras y objetos en inglés</div>
+<div class="skills-tag">English Vocabulary • Memory</div>
+</button>
+</div>
+</div>
+<!-- Juego de Letras -->
+<div id="letters-game" class="game-screen">
+<h2 style="text-align: center; color: #e17055; margin-bottom: 20px;">
+
+                    🔤 Letras y Sonidos 🔤
+</h2>
+<div class="score-display">
+<span id="letters-score">Puntuación: 0</span> | 
+<span id="letters-level">Pregunta: 1/10</span>
+<div class="progress-stars" id="letters-stars">
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+</div>
+</div>
+<div class="game-container">
+<div class="question-area">
+<div class="question-text" id="letters-question">¿Qué letra es esta?</div>
+<div class="level-indicator">
+<strong>🎯 Instrucción:</strong> Mira la letra y elige la respuesta correcta.
+</div>
+<div class="options-grid" id="letters-options">
+<!-- Opciones se cargan dinámicamente -->
+</div>
+</div>
+</div>
+<div class="controls">
+<button class="btn back" onclick="goBackToSelection()">← Volver</button>
+<button class="btn success" onclick="nextLettersQuestion()" id="next-letters-btn" style="display: none;">Siguiente →</button>
+</div>
+</div>
+<!-- Juego de Números -->
+<div id="numbers-game" class="game-screen">
+<h2 style="text-align: center; color: #0984e3; margin-bottom: 20px;">
+
+                    🔢 Números y Contar 🔢
+</h2>
+<div class="score-display">
+<span id="numbers-score">Puntuación: 0</span> | 
+<span id="numbers-level">Pregunta: 1/10</span>
+<div class="progress-stars" id="numbers-stars">
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+</div>
+</div>
+<div class="game-container">
+<div class="question-area">
+<div class="question-text" id="numbers-question">¿Cuántos objetos hay?</div>
+<div class="level-indicator">
+<strong>🎯 Instrucción:</strong> Cuenta los objetos y elige el número correcto.
+</div>
+<div class="options-grid" id="numbers-options">
+<!-- Opciones se cargan dinámicamente -->
+</div>
+</div>
+</div>
+<div class="controls">
+<button class="btn back" onclick="goBackToSelection()">← Volver</button>
+<button class="btn success" onclick="nextNumbersQuestion()" id="next-numbers-btn" style="display: none;">Siguiente →</button>
+</div>
+</div>
+<!-- Juego de Formas -->
+<div id="shapes-game" class="game-screen">
+<h2 style="text-align: center; color: #6c5ce7; margin-bottom: 20px;">
+
+                    🔺 Formas y Colores 🔺
+</h2>
+<div class="score-display">
+<span id="shapes-score">Puntuación: 0</span> | 
+<span id="shapes-level">Pregunta: 1/10</span>
+<div class="progress-stars" id="shapes-stars">
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+</div>
+</div>
+<div class="game-container">
+<div class="question-area">
+<div class="question-text" id="shapes-question">¿Qué forma es esta?</div>
+<div class="level-indicator">
+<strong>🎯 Instrucción:</strong> Observa la forma y elige la respuesta correcta.
+</div>
+<div class="options-grid" id="shapes-options">
+<!-- Opciones se cargan dinámicamente -->
+</div>
+</div>
+</div>
+<div class="controls">
+<button class="btn back" onclick="goBackToSelection()">← Volver</button>
+<button class="btn success" onclick="nextShapesQuestion()" id="next-shapes-btn" style="display: none;">Siguiente →</button>
+</div>
+</div>
+<!-- Juego de Memoria -->
+<div id="memory-game" class="game-screen">
+<h2 style="text-align: center; color: #fd79a8; margin-bottom: 20px;">
+
+                    🧠 Memoria y Atención 🧠
+</h2>
+<div class="score-display">
+<span id="memory-score">Puntuación: 0</span> | 
+<span id="memory-level">Pregunta: 1/8</span>
+<div class="progress-stars" id="memory-stars">
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+</div>
+</div>
+<div class="game-container">
+<div class="question-area">
+<div class="question-text" id="memory-question">Memoriza estos objetos</div>
+<div class="level-indicator">
+<strong>🎯 Instrucción:</strong> Observa bien los objetos, luego encuentra el que falta.
+</div>
+<div class="options-grid" id="memory-options">
+<!-- Opciones se cargan dinámicamente -->
+</div>
+</div>
+</div>
+<div class="controls">
+<button class="btn back" onclick="goBackToSelection()">← Volver</button>
+<button class="btn success" onclick="nextMemoryQuestion()" id="next-memory-btn" style="display: none;">Siguiente →</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Celebración -->
+<div id="celebration" class="celebration">
+<div class="celebration-content">
+<h2 id="celebration-title">🎉 ¡Muy Bien! 🎉</h2>
+<p id="celebration-message">¡Excelente trabajo!</p>
+<button class="btn success" onclick="hideCelebration()">¡Continuar!</button>
+</div>
+</div>
+<script>
+
+        // Variables globales
+
+        let currentGame = '';
+
+        let currentLevel = 1;
+
+        let currentScore = 0;
+
+        let maxQuestions = 10;
+
+        let answeredCorrectly = false;
+
+        // Datos para cada juego
+
+        const lettersData = [
+
+            { question: 'A', options: ['A', 'B', 'C', 'D'], correct: 0, type: 'letter' },
+
+            { question: '¿Qué palabra empieza con "A"?', options: ['🍎 Apple', '🐱 Cat', '🌞 Sun', '🏠 House'], correct: 0, type: 'word' },
+
+            { question: 'B', options: ['F', 'B', 'G', 'H'], correct: 1, type: 'letter' },
+
+            { question: '¿Qué palabra empieza con "C"?', options: ['🌳 Tree', '🐕 Dog', '🚗 Car', '🌸 Flower'], correct: 2, type: 'word' },
+
+            { question: 'D', options: ['D', 'L', 'T', 'J'], correct: 0, type: 'letter' },
+
+            { question: '¿Qué palabra empieza con "F"?', options: ['🍌 Banana', '🦋 Butterfly', '🏠 House', '🌸 Flower'], correct: 3, type: 'word' },
+
+            { question: 'H', options: ['Q', 'P', 'O', 'H'], correct: 3, type: 'letter' },
+
+            { question: '¿Qué palabra empieza con "S"?', options: ['🌞 Sun', '🍎 Apple', '🐱 Cat', '🌳 Tree'], correct: 0, type: 'word' },
+
+            { question: 'T', options: ['V', 'W', 'X', 'T'], correct: 3, type: 'letter' },
+
+            { question: '¿Qué palabra empieza con "D"?', options: ['🐕 Dog', '🚗 Car', '🌸 Flower', '🏠 House'], correct: 0, type: 'word' }
+
+        ];
+
+        const numbersData = [
+
+            { question: '🍎', count: 1, options: ['One', 'Two', 'Three', 'Four'], correct: 0 },
+
+            { question: '🍎🍎', count: 2, options: ['One', 'Two', 'Three', 'Four'], correct: 1 },
+
+            { question: '🍎🍎🍎', count: 3, options: ['Two', 'Three', 'Four', 'Five'], correct: 1 },
+
+            { question: '🐱🐱🐱🐱', count: 4, options: ['Three', 'Four', 'Five', 'Six'], correct: 1 },
+
+            { question: '⭐⭐⭐⭐⭐', count: 5, options: ['Four', 'Five', 'Six', 'Seven'], correct: 1 },
+
+            { question: '🌸🌸🌸🌸🌸🌸', count: 6, options: ['Five', 'Six', 'Seven', 'Eight'], correct: 1 },
+
+            { question: '🚗🚗🚗🚗🚗🚗🚗', count: 7, options: ['Six', 'Seven', 'Eight', 'Nine'], correct: 1 },
+
+            { question: '🎈🎈🎈🎈🎈🎈🎈🎈', count: 8, options: ['Seven', 'Eight', 'Nine', 'Ten'], correct: 1 },
+
+            { question: '🍓🍓🍓🍓🍓🍓🍓🍓🍓', count: 9, options: ['Eight', 'Nine', 'Ten', 'Eleven'], correct: 1 },
+
+            { question: '🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟', count: 10, options: ['Nine', 'Ten', 'Eleven', 'Twelve'], correct: 1 }
+
+        ];
+
+        const shapesData = [
+
+            { question: '🔴', name: 'Circle', options: ['Circle', 'Square', 'Triangle', 'Rectangle'], correct: 0 },
+
+            { question: '🟦', name: 'Square', options: ['Circle', 'Square', 'Triangle', 'Rectangle'], correct: 1 },
+
+            { question: '🔺', name: 'Triangle', options: ['Circle', 'Square', 'Triangle', 'Rectangle'], correct: 2 },
+
+            { question: '🟨', name: 'Yellow', options: ['Red', 'Blue', 'Yellow', 'Green'], correct: 2 },
+
+            { question: '🔵', name: 'Blue', options: ['Red', 'Blue', 'Yellow', 'Green'], correct: 1 },
+
+            { question: '🟢', name: 'Green', options: ['Red', 'Blue', 'Yellow', 'Green'], correct: 3 },
+
+            { question: '🔴', name: 'Red', options: ['Red', 'Blue', 'Yellow', 'Green'], correct: 0 },
+
+            { question: '⬜', name: 'Rectangle', options: ['Circle', 'Square', 'Triangle', 'Rectangle'], correct: 3 },
+
+            { question: '🟣', name: 'Purple', options: ['Purple', 'Pink', 'Orange', 'Black'], correct: 0 },
+
+            { question: '🟠', name: 'Orange', options: ['Purple', 'Pink', 'Orange', 'Black'], correct: 2 }
+
+        ];
+
+        const memoryData = [
+
+            { show: ['🍎 Apple', '🐱 Cat', '🌞 Sun'], missing: '🍎 Apple', options: ['🍎 Apple', '🐕 Dog', '🌙 Moon', '🚗 Car'], correct: 0 },
+
+            { show: ['🚗 Car', '🏠 House', '🌳 Tree', '🦋 Butterfly'], missing: '🌳 Tree', options: ['🍓 Strawberry', '🌳 Tree', '🐸 Frog', '⭐ Star'], correct: 1 },
+
+            { show: ['🌸 Flower', '🍌 Banana', '🐕 Dog'], missing: '🍌 Banana', options: ['🌊 Ocean', '🍇 Grapes', '🍌 Banana', '🌻 Sunflower'], correct: 2 },
+
+            { show: ['⭐ Star', '🌙 Moon', '☁️ Cloud', '🌞 Sun', '🌈 Rainbow'], missing: '🌙 Moon', options: ['🌙 Moon', '🔥 Fire', '❄️ Snow', '🌪️ Tornado'], correct: 0 },
+
+            { show: ['🐸 Frog', '🦋 Butterfly', '🐛 Bug'], missing: '🦋 Butterfly', options: ['🐜 Ant', '🦋 Butterfly', '🐝 Bee', '🕷️ Spider'], correct: 1 },
+
+            { show: ['🍓 Strawberry', '🍊 Orange', '🍌 Banana', '🍇 Grapes'], missing: '🍊 Orange', options: ['🥝 Kiwi', '🍑 Cherry', '🍊 Orange', '🥭 Mango'], correct: 2 },
+
+            { show: ['🎈 Balloon', '🎁 Gift', '🎂 Cake'], missing: '🎁 Gift', options: ['🎁 Gift', '🎪 Circus', '🎨 Paint', '🎭 Mask'], correct: 0 },
+
+            { show: ['🌺 Hibiscus', '🌻 Sunflower', '🌷 Tulip', '🌹 Rose', '🌸 Blossom'], missing: '🌷 Tulip', options: ['🌾 Wheat', '🌷 Tulip', '🌿 Herb', '🍀 Clover'], correct: 1 }
+
+        ];
+
+        // Funciones principales
+
+        function startLettersGame() {
+
+            currentGame = 'letters';
+
+            currentLevel = 1;
+
+            currentScore = 0;
+
+            showGame('letters-game');
+
+            loadLettersQuestion();
+
+        }
+
+        function startNumbersGame() {
+
+            currentGame = 'numbers';
+
+            currentLevel = 1;
+
+            currentScore = 0;
+
+            showGame('numbers-game');
+
+            loadNumbersQuestion();
+
+        }
+
+        function startShapesGame() {
+
+            currentGame = 'shapes';
+
+            currentLevel = 1;
+
+            currentScore = 0;
+
+            showGame('shapes-game');
+
+            loadShapesQuestion();
+
+        }
+
+        function startMemoryGame() {
+
+            currentGame = 'memory';
+
+            currentLevel = 1;
+
+            currentScore = 0;
+
+            maxQuestions = 8;
+
+            showGame('memory-game');
+
+            loadMemoryQuestion();
+
+        }
+
+        function showGame(gameId) {
+
+            document.getElementById('game-selection').style.display = 'none';
+
+            document.querySelectorAll('.game-screen').forEach(screen => {
+
+                screen.style.display = 'none';
+
+            });
+
+            document.getElementById(gameId).style.display = 'block';
+
+        }
+
+        function goBackToSelection() {
+
+            document.querySelectorAll('.game-screen').forEach(screen => {
+
+                screen.style.display = 'none';
+
+            });
+
+            document.getElementById('game-selection').style.display = 'block';
+
+            maxQuestions = 10; // Reset
+
+        }
+
+        // Funciones de letras
+
+        function loadLettersQuestion() {
+
+            const data = lettersData[currentLevel - 1];
+
+            const questionEl = document.getElementById('letters-question');
+
+            const optionsEl = document.getElementById('letters-options');
+
+            if (data.type === 'letter') {
+
+                questionEl.innerHTML = `<div style="font-size: 4rem; color: #e17055; margin: 20px 0;">${data.question}</div>¿Qué letra es esta?`;
+
+            } else {
+
+                questionEl.textContent = data.question;
+
+            }
+
+            optionsEl.innerHTML = '';
+
+            data.options.forEach((option, index) => {
+
+                const btn = document.createElement('button');
+
+                btn.className = 'option-item';
+
+                btn.textContent = option;
+
+                btn.onclick = () => selectLettersAnswer(index, data.correct);
+
+                optionsEl.appendChild(btn);
+
+            });
+
+            updateLettersDisplay();
+
+            answeredCorrectly = false;
+
+            document.getElementById('next-letters-btn').style.display = 'none';
+
+        }
+
+        function selectLettersAnswer(selected, correct) {
+
+            if (answeredCorrectly) return;
+
+            const options = document.querySelectorAll('#letters-options .option-item');
+
+            if (selected === correct) {
+
+                options[selected].classList.add('correct');
+
+                currentScore += 10;
+
+                answeredCorrectly = true;
+
+                showCelebration('🎉 ¡Correcto!', '¡Muy bien! Respuesta correcta.');
+
+                updateLettersStars();
+
+                setTimeout(() => {
+
+                    document.getElementById('next-letters-btn').style.display = 'inline-block';
+
+                }, 1500);
+
+            } else {
+
+                options[selected].classList.add('wrong');
+
+                options[correct].classList.add('correct');
+
+                showCelebration('🤔 Intenta recordar', 'La respuesta correcta está marcada en verde.');
+
+                setTimeout(() => {
+
+                    document.getElementById('next-letters-btn').style.display = 'inline-block';
+
+                }, 2000);
+
+            }
+
+            updateLettersDisplay();
+
+        }
+
+        function nextLettersQuestion() {
+
+            currentLevel++;
+
+            if (currentLevel <= lettersData.length) {
+
+                loadLettersQuestion();
+
+            } else {
+
+                showCelebration('🎉 ¡Examen Completado!', `¡Terminaste Letras y Sonidos! Puntuación: ${currentScore}/${lettersData.length * 10}`);
+
+            }
+
+        }
+
+        function updateLettersDisplay() {
+
+            document.getElementById('letters-score').textContent = `Puntuación: ${currentScore}`;
+
+            document.getElementById('letters-level').textContent = `Pregunta: ${currentLevel}/${lettersData.length}`;
+
+        }
+
+        function updateLettersStars() {
+
+            const stars = document.querySelectorAll('#letters-stars .star');
+
+            const starIndex = Math.floor((currentLevel - 1) / 2);
+
+            if (starIndex < stars.length) {
+
+                stars[starIndex].classList.add('earned');
+
+            }
+
+        }
+
+        // Funciones de números (similar estructura)
+
+        function loadNumbersQuestion() {
+
+            const data = numbersData[currentLevel - 1];
+
+            const questionEl = document.getElementById('numbers-question');
+
+            const optionsEl = document.getElementById('numbers-options');
+
+            questionEl.innerHTML = `<div style="font-size: 3rem; margin: 20px 0;">${data.question}</div>¿Cuántos hay?`;
+
+            optionsEl.innerHTML = '';
+
+            data.options.forEach((option, index) => {
+
+                const btn = document.createElement('button');
+
+                btn.className = 'option-item';
+
+                btn.textContent = option;
+
+                btn.onclick = () => selectNumbersAnswer(index, data.correct);
+
+                optionsEl.appendChild(btn);
+
+            });
+
+            updateNumbersDisplay();
+
+            answeredCorrectly = false;
+
+            document.getElementById('next-numbers-btn').style.display = 'none';
+
+        }
+
+        function selectNumbersAnswer(selected, correct) {
+
+            if (answeredCorrectly) return;
+
+            const options = document.querySelectorAll('#numbers-options .option-item');
+
+            if (selected === correct) {
+
+                options[selected].classList.add('correct');
+
+                currentScore += 10;
+
+                answeredCorrectly = true;
+
+                showCelebration('🎉 ¡Correcto!', '¡Excelente conteo!');
+
+                updateNumbersStars();
+
+                setTimeout(() => {
+
+                    document.getElementById('next-numbers-btn').style.display = 'inline-block';
+
+                }, 1500);
+
+            } else {
+
+                options[selected].classList.add('wrong');
+
+                options[correct].classList.add('correct');
+
+                showCelebration('🤔 Cuenta de nuevo', 'La respuesta correcta está marcada en verde.');
+
+                setTimeout(() => {
+
+                    document.getElementById('next-numbers-btn').style.display = 'inline-block';
+
+                }, 2000);
+
+            }
+
+            updateNumbersDisplay();
+
+        }
+
+        function nextNumbersQuestion() {
+
+            currentLevel++;
+
+            if (currentLevel <= numbersData.length) {
+
+                loadNumbersQuestion();
+
+            } else {
+
+                showCelebration('🎉 ¡Examen Completado!', `¡Terminaste Números y Contar! Puntuación: ${currentScore}/${numbersData.length * 10}`);
+
+            }
+
+        }
+
+        function updateNumbersDisplay() {
+
+            document.getElementById('numbers-score').textContent = `Puntuación: ${currentScore}`;
+
+            document.getElementById('numbers-level').textContent = `Pregunta: ${currentLevel}/${numbersData.length}`;
+
+        }
+
+        function updateNumbersStars() {
+
+            const stars = document.querySelectorAll('#numbers-stars .star');
+
+            const starIndex = Math.floor((currentLevel - 1) / 2);
+
+            if (starIndex < stars.length) {
+
+                stars[starIndex].classList.add('earned');
+
+            }
+
+        }
+
+        // Funciones de formas (similar estructura)
+
+        function loadShapesQuestion() {
+
+            const data = shapesData[currentLevel - 1];
+
+            const questionEl = document.getElementById('shapes-question');
+
+            const optionsEl = document.getElementById('shapes-options');
+
+            questionEl.innerHTML = `<div style="font-size: 4rem; margin: 20px 0;">${data.question}</div>¿Qué es esto?`;
+
+            optionsEl.innerHTML = '';
+
+            data.options.forEach((option, index) => {
+
+                const btn = document.createElement('button');
+
+                btn.className = 'option-item';
+
+                btn.textContent = option;
+
+                btn.onclick = () => selectShapesAnswer(index, data.correct);
+
+                optionsEl.appendChild(btn);
+
+            });
+
+            updateShapesDisplay();
+
+            answeredCorrectly = false;
+
+            document.getElementById('next-shapes-btn').style.display = 'none';
+
+        }
+
+        function selectShapesAnswer(selected, correct) {
+
+            if (answeredCorrectly) return;
+
+            const options = document.querySelectorAll('#shapes-options .option-item');
+
+            if (selected === correct) {
+
+                options[selected].classList.add('correct');
+
+                currentScore += 10;
+
+                answeredCorrectly = true;
+
+                showCelebration('🎉 ¡Correcto!', '¡Muy bien reconocido!');
+
+                updateShapesStars();
+
+                setTimeout(() => {
+
+                    document.getElementById('next-shapes-btn').style.display = 'inline-block';
+
+                }, 1500);
+
+            } else {
+
+                options[selected].classList.add('wrong');
+
+                options[correct].classList.add('correct');
+
+                showCelebration('🤔 Observa bien', 'La respuesta correcta está marcada en verde.');
+
+                setTimeout(() => {
+
+                    document.getElementById('next-shapes-btn').style.display = 'inline-block';
+
+                }, 2000);
+
+            }
+
+            updateShapesDisplay();
+
+        }
+
+        function nextShapesQuestion() {
+
+            currentLevel++;
+
+            if (currentLevel <= shapesData.length) {
+
+                loadShapesQuestion();
+
+            } else {
+
+                showCelebration('🎉 ¡Examen Completado!', `¡Terminaste Formas y Colores! Puntuación: ${currentScore}/${shapesData.length * 10}`);
+
+            }
+
+        }
+
+        function updateShapesDisplay() {
+
+            document.getElementById('shapes-score').textContent = `Puntuación: ${currentScore}`;
+
+            document.getElementById('shapes-level').textContent = `Pregunta: ${currentLevel}/${shapesData.length}`;
+
+        }
+
+        function updateShapesStars() {
+
+            const stars = document.querySelectorAll('#shapes-stars .star');
+
+            const starIndex = Math.floor((currentLevel - 1) / 2);
+
+            if (starIndex < stars.length) {
+
+                stars[starIndex].classList.add('earned');
+
+            }
+
+        }
+
+        // Funciones de memoria
+
+        function loadMemoryQuestion() {
+
+            const data = memoryData[currentLevel - 1];
+
+            const questionEl = document.getElementById('memory-question');
+
+            const optionsEl = document.getElementById('memory-options');
+
+            // Mostrar objetos por 3 segundos
+
+            questionEl.innerHTML = `<div style="font-size: 3rem; margin: 20px 0;">${data.show.join(' ')}</div>Memoriza estos objetos`;
+
+            setTimeout(() => {
+
+                questionEl.innerHTML = `<div style="font-size: 2rem; margin: 20px 0;">❓</div>¿Cuál de estos objetos estaba en la lista?`;
+
+                optionsEl.innerHTML = '';
+
+                data.options.forEach((option, index) => {
+
+                    const btn = document.createElement('button');
+
+                    btn.className = 'option-item';
+
+                    btn.textContent = option;
+
+                    btn.onclick = () => selectMemoryAnswer(index, data.correct);
+
+                    optionsEl.appendChild(btn);
+
+                });
+
+            }, 3000);
+
+            updateMemoryDisplay();
+
+            answeredCorrectly = false;
+
+            document.getElementById('next-memory-btn').style.display = 'none';
+
+        }
+
+        function selectMemoryAnswer(selected, correct) {
+
+            if (answeredCorrectly) return;
+
+            const options = document.querySelectorAll('#memory-options .option-item');
+
+            if (selected === correct) {
+
+                options[selected].classList.add('correct');
+
+                currentScore += 15;
+
+                answeredCorrectly = true;
+
+                showCelebration('🎉 ¡Correcto!', '¡Excelente memoria!');
+
+                updateMemoryStars();
+
+                setTimeout(() => {
+
+                    document.getElementById('next-memory-btn').style.display = 'inline-block';
+
+                }, 1500);
+
+            } else {
+
+                options[selected].classList.add('wrong');
+
+                options[correct].classList.add('correct');
+
+                showCelebration('🤔 Intenta recordar', 'La respuesta correcta está marcada en verde.');
+
+                setTimeout(() => {
+
+                    document.getElementById('next-memory-btn').style.display = 'inline-block';
+
+                }, 2000);
+
+            }
+
+            updateMemoryDisplay();
+
+        }
+
+        function nextMemoryQuestion() {
+
+            currentLevel++;
+
+            if (currentLevel <= memoryData.length) {
+
+                loadMemoryQuestion();
+
+            } else {
+
+                showCelebration('🎉 ¡Examen Completado!', `¡Terminaste Memoria y Atención! Puntuación: ${currentScore}/${memoryData.length * 15}`);
+
+            }
+
+        }
+
+        function updateMemoryDisplay() {
+
+            document.getElementById('memory-score').textContent = `Puntuación: ${currentScore}`;
+
+            document.getElementById('memory-level').textContent = `Pregunta: ${currentLevel}/${memoryData.length}`;
+
+        }
+
+        function updateMemoryStars() {
+
+            const stars = document.querySelectorAll('#memory-stars .star');
+
+            const starIndex = Math.floor((currentLevel - 1) / 2);
+
+            if (starIndex < stars.length) {
+
+                stars[starIndex].classList.add('earned');
+
+            }
+
+        }
+
+        // Funciones de celebración
+
+        function showCelebration(title, message) {
+
+            document.getElementById('celebration-title').textContent = title;
+
+            document.getElementById('celebration-message').textContent = message;
+
+            document.getElementById('celebration').style.display = 'flex';
+
+        }
+
+        function hideCelebration() {
+
+            document.getElementById('celebration').style.display = 'none';
+
+        }
+</script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'984e1fc1536c1161',t:'MTc1ODg0MTA4My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
+ 

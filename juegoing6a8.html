@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen de Desarrollo Infantil (6-8 años)</title>
+<style>
+       * {
+           margin: 0;
+           padding: 0;
+           box-sizing: border-box;
+       }
+       body {
+           font-family: 'Comic Sans MS', cursive, sans-serif;
+           background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 50%, #fd79a8 100%);
+           min-height: 100vh;
+           padding: 20px;
+       }
+       .container {
+           max-width: 1200px;
+           margin: 0 auto;
+           background: white;
+           border-radius: 25px;
+           box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+           overflow: hidden;
+       }
+       .header {
+           background: linear-gradient(45deg, #00b894, #00cec9);
+           padding: 30px;
+           text-align: center;
+           color: white;
+       }
+       .header h1 {
+           font-size: 2.5rem;
+           margin-bottom: 10px;
+           text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+       }
+       .subtitle {
+           font-size: 1.3rem;
+           margin-bottom: 15px;
+           opacity: 0.9;
+       }
+       .age-badge {
+           background: rgba(255,255,255,0.2);
+           padding: 10px 20px;
+           border-radius: 20px;
+           font-size: 1.2rem;
+           display: inline-block;
+       }
+       .main-content {
+           padding: 40px;
+       }
+       .game-selector {
+           display: grid;
+           grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+           gap: 30px;
+           margin-bottom: 40px;
+       }
+       .game-card {
+           border-radius: 25px;
+           padding: 40px;
+           text-align: center;
+           color: white;
+           cursor: pointer;
+           transition: transform 0.3s ease, box-shadow 0.3s ease;
+           border: none;
+           font-family: inherit;
+           position: relative;
+           overflow: hidden;
+       }
+       .game-card:hover {
+           transform: translateY(-10px) scale(1.05);
+           box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+       }
+       .game-card.bingo {
+           background: linear-gradient(135deg, #fd79a8, #fdcb6e);
+       }
+       .game-card.dialogues {
+           background: linear-gradient(135deg, #74b9ff, #0984e3);
+       }
+       .game-card.reading {
+           background: linear-gradient(135deg, #55a3ff, #6c5ce7);
+       }
+       .game-card.math {
+           background: linear-gradient(135deg, #00b894, #00cec9);
+       }
+       .game-icon {
+           font-size: 4rem;
+           margin-bottom: 20px;
+           animation: bounce 2s infinite;
+       }
+       .game-title {
+           font-size: 1.8rem;
+           margin-bottom: 15px;
+           font-weight: bold;
+       }
+       .game-description {
+           font-size: 1.1rem;
+           opacity: 0.9;
+           line-height: 1.5;
+           margin-bottom: 15px;
+       }
+       .skills-tag {
+           background: rgba(255,255,255,0.3);
+           padding: 8px 15px;
+           border-radius: 15px;
+           font-size: 0.9rem;
+           display: inline-block;
+       }
+       /* Estilos de juegos */
+       .game-screen {
+           display: none;
+       }
+       .game-container {
+           background: linear-gradient(135deg, #ddd6fe, #c7d2fe);
+           border-radius: 20px;
+           padding: 30px;
+           margin: 20px 0;
+           text-align: center;
+       }
+       .score-display {
+           text-align: center;
+           font-size: 1.5rem;
+           color: #2c3e50;
+           margin: 20px 0;
+           background: #f8f9fa;
+           padding: 25px;
+           border-radius: 20px;
+           box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+       }
+       .progress-stars {
+           display: flex;
+           justify-content: center;
+           gap: 15px;
+           margin: 20px 0;
+       }
+       .star {
+           font-size: 2.5rem;
+           color: #ffc107;
+           transition: all 0.3s ease;
+       }
+       .star.earned {
+           animation: starEarn 1s ease;
+       }
+       .question-area {
+           background: white;
+           border-radius: 20px;
+           padding: 40px;
+           margin: 30px 0;
+           box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+       }
+       .question-text {
+           font-size: 2rem;
+           color: #2c3e50;
+           margin-bottom: 30px;
+           font-weight: bold;
+       }
+       /* Bingo específico */
+       .bingo-board {
+           display: grid;
+           grid-template-columns: repeat(4, 1fr);
+           gap: 15px;
+           max-width: 600px;
+           margin: 30px auto;
+           background: white;
+           padding: 30px;
+           border-radius: 20px;
+           box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+       }
+       .bingo-cell {
+           aspect-ratio: 1;
+           background: linear-gradient(135deg, #74b9ff, #0984e3);
+           color: white;
+           border: none;
+           border-radius: 15px;
+           font-size: 1.2rem;
+           font-weight: bold;
+           cursor: pointer;
+           transition: all 0.3s ease;
+           display: flex;
+           flex-direction: column;
+           align-items: center;
+           justify-content: center;
+           padding: 10px;
+       }
+       .bingo-cell:hover {
+           transform: scale(1.05);
+       }
+       .bingo-cell.marked {
+           background: linear-gradient(135deg, #00b894, #00a085);
+           transform: scale(0.95);
+       }
+       .bingo-cell.correct {
+           background: linear-gradient(135deg, #00b894, #00a085);
+           animation: celebration 0.8s ease;
+       }
+       .bingo-cell.wrong {
+           background: linear-gradient(135deg, #e17055, #d63031);
+           animation: shake 0.5s ease;
+       }
+       .audio-player {
+           background: linear-gradient(45deg, #fd79a8, #fdcb6e);
+           color: white;
+           border: none;
+           border-radius: 20px;
+           padding: 20px 40px;
+           font-size: 1.5rem;
+           font-weight: bold;
+           cursor: pointer;
+           margin: 20px;
+           transition: all 0.3s ease;
+           box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+       }
+       .audio-player:hover {
+           transform: translateY(-3px);
+           box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+       }
+       /* Diálogos específicos */
+       .dialogue-container {
+           background: white;
+           border-radius: 20px;
+           padding: 30px;
+           margin: 20px 0;
+           box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+       }
+       .dialogue-scene {
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           gap: 30px;
+           margin: 30px 0;
+           flex-wrap: wrap;
+       }
+       .character {
+           text-align: center;
+           background: linear-gradient(135deg, #ddd6fe, #c7d2fe);
+           padding: 20px;
+           border-radius: 20px;
+           min-width: 200px;
+       }
+       .character-avatar {
+           font-size: 4rem;
+           margin-bottom: 10px;
+       }
+       .character-name {
+           font-size: 1.2rem;
+           font-weight: bold;
+           color: #2c3e50;
+           margin-bottom: 10px;
+       }
+       .speech-bubble {
+           background: white;
+           padding: 15px;
+           border-radius: 15px;
+           box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+           font-size: 1.1rem;
+           color: #2c3e50;
+           position: relative;
+           margin-top: 10px;
+       }
+       .speech-bubble::before {
+           content: '';
+           position: absolute;
+           top: -10px;
+           left: 50%;
+           transform: translateX(-50%);
+           border: 10px solid transparent;
+           border-bottom-color: white;
+       }
+       .options-grid {
+           display: grid;
+           grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+           gap: 20px;
+           margin: 30px 0;
+           max-width: 800px;
+           margin-left: auto;
+           margin-right: auto;
+       }
+       .option-item {
+           background: linear-gradient(135deg, #74b9ff, #0984e3);
+           color: white;
+           border: none;
+           border-radius: 20px;
+           padding: 25px 20px;
+           font-size: 1.3rem;
+           font-weight: bold;
+           cursor: pointer;
+           transition: all 0.3s ease;
+           font-family: inherit;
+           box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+           text-align: center;
+       }
+       .option-item:hover {
+           transform: translateY(-5px) scale(1.05);
+           box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+       }
+       .option-item.correct {
+           background: linear-gradient(135deg, #00b894, #00a085);
+           animation: celebration 0.8s ease;
+       }
+       .option-item.wrong {
+           background: linear-gradient(135deg, #e17055, #d63031);
+           animation: shake 0.5s ease;
+       }
+       .controls {
+           display: flex;
+           justify-content: center;
+           gap: 20px;
+           margin: 30px 0;
+           flex-wrap: wrap;
+       }
+       .btn {
+           background: linear-gradient(45deg, #6c5ce7, #5f3dc4);
+           color: white;
+           border: none;
+           border-radius: 25px;
+           padding: 15px 30px;
+           font-size: 1.1rem;
+           font-weight: bold;
+           cursor: pointer;
+           transition: all 0.3s ease;
+           font-family: inherit;
+           box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+       }
+       .btn:hover {
+           transform: translateY(-3px);
+           box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+       }
+       .btn.back {
+           background: linear-gradient(45deg, #636e72, #2d3436);
+       }
+       .btn.success {
+           background: linear-gradient(45deg, #00b894, #00a085);
+       }
+       .level-indicator {
+           background: rgba(116, 185, 255, 0.1);
+           border-left: 5px solid #74b9ff;
+           padding: 20px;
+           margin: 20px 0;
+           border-radius: 10px;
+           font-size: 1.2rem;
+           color: #2c3e50;
+       }
+       .celebration {
+           display: none;
+           position: fixed;
+           top: 0;
+           left: 0;
+           width: 100%;
+           height: 100%;
+           background: rgba(0,0,0,0.8);
+           z-index: 1000;
+           justify-content: center;
+           align-items: center;
+       }
+       .celebration-content {
+           background: white;
+           padding: 50px;
+           border-radius: 25px;
+           text-align: center;
+           animation: bounce 0.5s ease;
+           box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+           max-width: 500px;
+       }
+       .celebration-content h2 {
+           color: #00b894;
+           margin-bottom: 20px;
+           font-size: 2.5rem;
+       }
+       .celebration-content p {
+           color: #636e72;
+           font-size: 1.3rem;
+           margin-bottom: 30px;
+       }
+       /* Animaciones */
+       @keyframes bounce {
+           0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+           40% { transform: translateY(-20px); }
+           60% { transform: translateY(-10px); }
+       }
+       @keyframes celebration {
+           0% { transform: scale(1); }
+           50% { transform: scale(1.2) rotate(10deg); }
+           100% { transform: scale(1); }
+       }
+       @keyframes shake {
+           0%, 100% { transform: translateX(0); }
+           25% { transform: translateX(-10px); }
+           75% { transform: translateX(10px); }
+       }
+       @keyframes starEarn {
+           0% { transform: scale(0) rotate(0deg); }
+           50% { transform: scale(1.5) rotate(180deg); }
+           100% { transform: scale(1) rotate(360deg); }
+       }
+       @media (max-width: 768px) {
+           .main-content {
+               padding: 20px;
+           }
+           .game-selector {
+               grid-template-columns: 1fr;
+           }
+           .bingo-board {
+               grid-template-columns: repeat(3, 1fr);
+               gap: 10px;
+               padding: 20px;
+           }
+           .bingo-cell {
+               font-size: 1rem;
+               padding: 8px;
+           }
+           .dialogue-scene {
+               flex-direction: column;
+               gap: 20px;
+           }
+           .options-grid {
+               grid-template-columns: 1fr;
+           }
+           .question-text {
+               font-size: 1.5rem;
+           }
+       }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+<h1>🎓 Evaluación de Desarrollo Avanzado 🎓</h1>
+<p class="subtitle">Habilidades avanzadas para pequeños estudiantes</p>
+<div class="age-badge">🧒 6-8 años 🧒</div>
+</div>
+<div class="main-content">
+<!-- Selector de Áreas -->
+<div id="game-selection">
+<div class="game-selector">
+<button class="game-card bingo" onclick="startBingoGame()">
+<div class="game-icon">🎲</div>
+<div class="game-title">Bingo de Vocabulario</div>
+<div class="game-description">Escucha las palabras en inglés y marca tu cartón de bingo</div>
+<div class="skills-tag">English Vocabulary • Listening</div>
+</button>
+<button class="game-card dialogues" onclick="startDialoguesGame()">
+<div class="game-icon">💬</div>
+<div class="game-title">Mini Diálogos</div>
+<div class="game-description">Comprende conversaciones cortas en inglés</div>
+<div class="skills-tag">English Conversation • Comprehension</div>
+</button>
+<button class="game-card reading" onclick="startReadingGame()">
+<div class="game-icon">📖</div>
+<div class="game-title">Lectura Comprensiva</div>
+<div class="game-description">Lee y comprende oraciones simples en inglés</div>
+<div class="skills-tag">English Reading • Comprehension</div>
+</button>
+<button class="game-card math" onclick="startMathGame()">
+<div class="game-icon">🧮</div>
+<div class="game-title">Matemáticas Básicas</div>
+<div class="game-description">Resuelve sumas, restas y problemas simples</div>
+<div class="skills-tag">Math • Problem Solving</div>
+</button>
+</div>
+</div>
+<!-- Juego de Bingo -->
+<div id="bingo-game" class="game-screen">
+<h2 style="text-align: center; color: #fd79a8; margin-bottom: 20px;">
+                   🎲 Bingo de Vocabulario 🎲
+</h2>
+<div class="score-display">
+<span id="bingo-score">Puntuación: 0</span> |
+<span id="bingo-level">Ronda: 1/12</span>
+<div class="progress-stars" id="bingo-stars">
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+</div>
+</div>
+<div class="game-container">
+<div class="question-area">
+<div class="question-text" id="bingo-question">Escucha la palabra y marca en tu cartón</div>
+<div class="level-indicator">
+<strong>🎯 Instrucción:</strong> Haz clic en "🔊 Escuchar" y luego marca la palabra correcta en tu cartón de bingo.
+</div>
+<button class="audio-player" onclick="playBingoWord()" id="bingo-audio">
+                           🔊 Escuchar Palabra
+</button>
+<div class="bingo-board" id="bingo-board">
+<!-- Cartón se carga dinámicamente -->
+</div>
+</div>
+</div>
+<div class="controls">
+<button class="btn back" onclick="goBackToSelection()">← Volver</button>
+<button class="btn success" onclick="nextBingoRound()" id="next-bingo-btn" style="display: none;">Siguiente →</button>
+</div>
+</div>
+<!-- Juego de Diálogos -->
+<div id="dialogues-game" class="game-screen">
+<h2 style="text-align: center; color: #0984e3; margin-bottom: 20px;">
+                   💬 Mini Diálogos 💬
+</h2>
+<div class="score-display">
+<span id="dialogues-score">Puntuación: 0</span> |
+<span id="dialogues-level">Diálogo: 1/8</span>
+<div class="progress-stars" id="dialogues-stars">
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+</div>
+</div>
+<div class="game-container">
+<div class="dialogue-container">
+<div class="level-indicator">
+<strong>🎯 Instrucción:</strong> Lee el diálogo y responde la pregunta.
+</div>
+<div class="dialogue-scene" id="dialogue-scene">
+<!-- Diálogo se carga dinámicamente -->
+</div>
+<div class="question-text" id="dialogues-question">¿Qué respuesta es correcta?</div>
+<div class="options-grid" id="dialogues-options">
+<!-- Opciones se cargan dinámicamente -->
+</div>
+</div>
+</div>
+<div class="controls">
+<button class="btn back" onclick="goBackToSelection()">← Volver</button>
+<button class="btn success" onclick="nextDialogue()" id="next-dialogues-btn" style="display: none;">Siguiente →</button>
+</div>
+</div>
+<!-- Juego de Lectura -->
+<div id="reading-game" class="game-screen">
+<h2 style="text-align: center; color: #6c5ce7; margin-bottom: 20px;">
+                   📖 Lectura Comprensiva 📖
+</h2>
+<div class="score-display">
+<span id="reading-score">Puntuación: 0</span> |
+<span id="reading-level">Texto: 1/10</span>
+<div class="progress-stars" id="reading-stars">
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+</div>
+</div>
+<div class="game-container">
+<div class="question-area">
+<div class="level-indicator">
+<strong>🎯 Instrucción:</strong> Lee el texto en inglés y responde la pregunta.
+</div>
+<div style="background: #f8f9fa; padding: 30px; border-radius: 15px; margin: 20px 0; font-size: 1.4rem; line-height: 1.6; color: #2c3e50;" id="reading-text">
+<!-- Texto se carga dinámicamente -->
+</div>
+<div class="question-text" id="reading-question">¿Qué dice el texto?</div>
+<div class="options-grid" id="reading-options">
+<!-- Opciones se cargan dinámicamente -->
+</div>
+</div>
+</div>
+<div class="controls">
+<button class="btn back" onclick="goBackToSelection()">← Volver</button>
+<button class="btn success" onclick="nextReading()" id="next-reading-btn" style="display: none;">Siguiente →</button>
+</div>
+</div>
+<!-- Juego de Matemáticas -->
+<div id="math-game" class="game-screen">
+<h2 style="text-align: center; color: #00b894; margin-bottom: 20px;">
+                   🧮 Matemáticas Básicas 🧮
+</h2>
+<div class="score-display">
+<span id="math-score">Puntuación: 0</span> |
+<span id="math-level">Problema: 1/10</span>
+<div class="progress-stars" id="math-stars">
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+</div>
+</div>
+<div class="game-container">
+<div class="question-area">
+<div class="level-indicator">
+<strong>🎯 Instrucción:</strong> Resuelve el problema matemático.
+</div>
+<div class="question-text" id="math-question">¿Cuánto es 2 + 3?</div>
+<div class="options-grid" id="math-options">
+<!-- Opciones se cargan dinámicamente -->
+</div>
+</div>
+</div>
+<div class="controls">
+<button class="btn back" onclick="goBackToSelection()">← Volver</button>
+<button class="btn success" onclick="nextMath()" id="next-math-btn" style="display: none;">Siguiente →</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Celebración -->
+<div id="celebration" class="celebration">
+<div class="celebration-content">
+<h2 id="celebration-title">🎉 ¡Muy Bien! 🎉</h2>
+<p id="celebration-message">¡Excelente trabajo!</p>
+<button class="btn success" onclick="hideCelebration()">¡Continuar!</button>
+</div>
+</div>
+<script>
+       // Variables globales
+       let currentGame = '';
+       let currentLevel = 1;
+       let currentScore = 0;
+       let maxQuestions = 10;
+       let answeredCorrectly = false;
+       let currentBingoWord = '';
+       let bingoBoard = [];
+       // Datos para Bingo
+       const bingoWords = [
+           { word: 'Cat', emoji: '🐱', audio: '🔊 "Cat"' },
+           { word: 'Dog', emoji: '🐕', audio: '🔊 "Dog"' },
+           { word: 'Apple', emoji: '🍎', audio: '🔊 "Apple"' },
+           { word: 'Car', emoji: '🚗', audio: '🔊 "Car"' },
+           { word: 'House', emoji: '🏠', audio: '🔊 "House"' },
+           { word: 'Tree', emoji: '🌳', audio: '🔊 "Tree"' },
+           { word: 'Sun', emoji: '🌞', audio: '🔊 "Sun"' },
+           { word: 'Moon', emoji: '🌙', audio: '🔊 "Moon"' },
+           { word: 'Star', emoji: '⭐', audio: '🔊 "Star"' },
+           { word: 'Flower', emoji: '🌸', audio: '🔊 "Flower"' },
+           { word: 'Book', emoji: '📚', audio: '🔊 "Book"' },
+           { word: 'Ball', emoji: '⚽', audio: '🔊 "Ball"' }
+       ];
+       // Datos para Diálogos
+       const dialoguesData = [
+           {
+               scene: [
+                   { name: 'Ana', avatar: '👧', speech: 'Hello! What is your name?' },
+                   { name: 'Tom', avatar: '👦', speech: 'My name is Tom. Nice to meet you!' }
+               ],
+               question: '¿Cómo se llama el niño?',
+               options: ['Ana', 'Tom', 'John', 'Mary'],
+               correct: 1
+           },
+           {
+               scene: [
+                   { name: 'Mom', avatar: '👩', speech: 'What do you want for breakfast?' },
+                   { name: 'Child', avatar: '🧒', speech: 'I want cereal and milk, please.' }
+               ],
+               question: '¿Qué quiere desayunar el niño?',
+               options: ['Bread', 'Cereal and milk', 'Eggs', 'Fruit'],
+               correct: 1
+           },
+           {
+               scene: [
+                   { name: 'Teacher', avatar: '👩‍🏫', speech: 'How old are you?' },
+                   { name: 'Student', avatar: '👧', speech: 'I am seven years old.' }
+               ],
+               question: '¿Cuántos años tiene la estudiante?',
+               options: ['Six', 'Seven', 'Eight', 'Nine'],
+               correct: 1
+           },
+           {
+               scene: [
+                   { name: 'Dad', avatar: '👨', speech: 'What color is your favorite?' },
+                   { name: 'Child', avatar: '🧒', speech: 'My favorite color is blue!' }
+               ],
+               question: '¿Cuál es el color favorito del niño?',
+               options: ['Red', 'Green', 'Blue', 'Yellow'],
+               correct: 2
+           },
+           {
+               scene: [
+                   { name: 'Friend 1', avatar: '👦', speech: 'Do you like pizza?' },
+                   { name: 'Friend 2', avatar: '👧', speech: 'Yes, I love pizza! It\'s delicious.' }
+               ],
+               question: '¿Le gusta la pizza a Friend 2?',
+               options: ['No', 'Yes', 'Maybe', 'Sometimes'],
+               correct: 1
+           },
+           {
+               scene: [
+                   { name: 'Sister', avatar: '👧', speech: 'Where is my toy?' },
+                   { name: 'Brother', avatar: '👦', speech: 'Your toy is under the bed.' }
+               ],
+               question: '¿Dónde está el juguete?',
+               options: ['On the table', 'In the box', 'Under the bed', 'In the closet'],
+               correct: 2
+           },
+           {
+               scene: [
+                   { name: 'Grandma', avatar: '👵', speech: 'What day is today?' },
+                   { name: 'Child', avatar: '🧒', speech: 'Today is Monday, Grandma.' }
+               ],
+               question: '¿Qué día es hoy?',
+               options: ['Sunday', 'Monday', 'Tuesday', 'Wednesday'],
+               correct: 1
+           },
+           {
+               scene: [
+                   { name: 'Friend', avatar: '👦', speech: 'Can you help me?' },
+                   { name: 'You', avatar: '👧', speech: 'Of course! I can help you.' }
+               ],
+               question: '¿Qué responde "You"?',
+               options: ['No, I can\'t', 'Maybe later', 'Of course! I can help', 'I don\'t know'],
+               correct: 2
+           }
+       ];
+       // Datos para Lectura
+       const readingData = [
+           {
+               text: 'The cat is black. The cat likes milk. The cat sleeps on the bed.',
+               question: '¿De qué color es el gato?',
+               options: ['White', 'Black', 'Brown', 'Gray'],
+               correct: 1
+           },
+           {
+               text: 'My dog is big and brown. His name is Max. Max likes to play in the park.',
+               question: '¿Cómo se llama el perro?',
+               options: ['Rex', 'Max', 'Buddy', 'Charlie'],
+               correct: 1
+           },
+           {
+               text: 'I have three apples. Two apples are red. One apple is green.',
+               question: '¿Cuántas manzanas rojas hay?',
+               options: ['One', 'Two', 'Three', 'Four'],
+               correct: 1
+           },
+           {
+               text: 'The sun is yellow and bright. The sun gives us light. We see the sun in the day.',
+               question: '¿Cuándo vemos el sol?',
+               options: ['At night', 'In the day', 'In the morning only', 'Never'],
+               correct: 1
+           },
+           {
+               text: 'My family has four people. Mom, Dad, my sister and me. We live in a blue house.',
+               question: '¿De qué color es la casa?',
+               options: ['Red', 'Green', 'Blue', 'Yellow'],
+               correct: 2
+           },
+           {
+               text: 'Birds can fly in the sky. Fish can swim in the water. Dogs can run on the ground.',
+               question: '¿Dónde pueden nadar los peces?',
+               options: ['In the sky', 'In the water', 'On the ground', 'In trees'],
+               correct: 1
+           },
+           {
+               text: 'I go to school every Monday to Friday. I do not go to school on Saturday and Sunday.',
+               question: '¿Cuándo NO va a la escuela?',
+               options: ['Monday', 'Friday', 'Saturday and Sunday', 'Wednesday'],
+               correct: 2
+           },
+           {
+               text: 'The flower is beautiful and pink. Bees like flowers. Flowers grow in the garden.',
+               question: '¿Dónde crecen las flores?',
+               options: ['In the house', 'In the garden', 'In the water', 'In the sky'],
+               correct: 1
+           },
+           {
+               text: 'My book has many pictures. I like to read my book before bed. Books are fun!',
+               question: '¿Cuándo le gusta leer?',
+               options: ['In the morning', 'Before bed', 'At lunch', 'Never'],
+               correct: 1
+           },
+           {
+               text: 'The ball is round and red. Children play with the ball in the playground. The ball bounces high.',
+               question: '¿Dónde juegan los niños con la pelota?',
+               options: ['At home', 'In the playground', 'In the car', 'At school only'],
+               correct: 1
+           }
+       ];
+       // Datos para Matemáticas
+       const mathData = [
+           { question: '2 + 3 = ?', options: ['4', '5', '6', '7'], correct: 1 },
+           { question: '5 - 2 = ?', options: ['2', '3', '4', '5'], correct: 1 },
+           { question: '4 + 4 = ?', options: ['6', '7', '8', '9'], correct: 2 },
+           { question: '10 - 3 = ?', options: ['6', '7', '8', '9'], correct: 1 },
+           { question: 'Ana tiene 6 manzanas. Come 2. ¿Cuántas le quedan?', options: ['3', '4', '5', '6'], correct: 1 },
+           { question: '3 + 5 = ?', options: ['7', '8', '9', '10'], correct: 1 },
+           { question: '9 - 4 = ?', options: ['4', '5', '6', '7'], correct: 1 },
+           { question: 'Luis tiene 8 carros. Regala 3. ¿Cuántos tiene ahora?', options: ['4', '5', '6', '7'], correct: 1 },
+           { question: '6 + 2 = ?', options: ['7', '8', '9', '10'], correct: 1 },
+           { question: '12 - 5 = ?', options: ['6', '7', '8', '9'], correct: 1 }
+       ];
+       // Funciones principales
+       function startBingoGame() {
+           currentGame = 'bingo';
+           currentLevel = 1;
+           currentScore = 0;
+           maxQuestions = 12;
+           showGame('bingo-game');
+           generateBingoBoard();
+           loadBingoRound();
+       }
+       function startDialoguesGame() {
+           currentGame = 'dialogues';
+           currentLevel = 1;
+           currentScore = 0;
+           maxQuestions = 8;
+           showGame('dialogues-game');
+           loadDialogue();
+       }
+       function startReadingGame() {
+           currentGame = 'reading';
+           currentLevel = 1;
+           currentScore = 0;
+           maxQuestions = 10;
+           showGame('reading-game');
+           loadReading();
+       }
+       function startMathGame() {
+           currentGame = 'math';
+           currentLevel = 1;
+           currentScore = 0;
+           maxQuestions = 10;
+           showGame('math-game');
+           loadMath();
+       }
+       function showGame(gameId) {
+           document.getElementById('game-selection').style.display = 'none';
+           document.querySelectorAll('.game-screen').forEach(screen => {
+               screen.style.display = 'none';
+           });
+           document.getElementById(gameId).style.display = 'block';
+       }
+       function goBackToSelection() {
+           document.querySelectorAll('.game-screen').forEach(screen => {
+               screen.style.display = 'none';
+           });
+           document.getElementById('game-selection').style.display = 'block';
+           maxQuestions = 10; // Reset
+       }
+       // Funciones de Bingo
+       function generateBingoBoard() {
+           const board = document.getElementById('bingo-board');
+           board.innerHTML = '';
+           bingoBoard = [];
+           // Seleccionar 12 palabras aleatorias para el cartón
+           const shuffled = [...bingoWords].sort(() => 0.5 - Math.random());
+           const selectedWords = shuffled.slice(0, 12);
+           selectedWords.forEach((wordData, index) => {
+               const cell = document.createElement('button');
+               cell.className = 'bingo-cell';
+               cell.innerHTML = `<div>${wordData.emoji}</div><div style="font-size: 0.9rem;">${wordData.word}</div>`;
+               cell.onclick = () => markBingoCell(index, wordData.word);
+               board.appendChild(cell);
+               bingoBoard.push({ ...wordData, marked: false, element: cell });
+           });
+       }
+       function loadBingoRound() {
+           // Seleccionar una palabra del cartón para que sea la correcta
+           const availableWords = bingoBoard.filter(word => !word.marked);
+           if (availableWords.length === 0) {
+               showCelebration('🎉 ¡Bingo Completado!', `¡Marcaste todas las palabras! Puntuación: ${currentScore}`);
+               return;
+           }
+           const randomWord = availableWords[Math.floor(Math.random() * availableWords.length)];
+           currentBingoWord = randomWord.word;
+           document.getElementById('bingo-audio').innerHTML = `🔊 ${randomWord.audio}`;
+           updateBingoDisplay();
+           answeredCorrectly = false;
+           document.getElementById('next-bingo-btn').style.display = 'none';
+       }
+       function playBingoWord() {
+           const wordData = bingoBoard.find(w => w.word === currentBingoWord);
+           showCelebration('🔊 Escuchando...', `"${wordData.word}" - Ahora marca la palabra en tu cartón`);
+       }
+       function markBingoCell(index, word) {
+           if (answeredCorrectly || bingoBoard[index].marked) return;
+           if (word === currentBingoWord) {
+               bingoBoard[index].element.classList.add('correct');
+               bingoBoard[index].marked = true;
+               currentScore += 15;
+               answeredCorrectly = true;
+               showCelebration('🎉 ¡Correcto!', `¡Bien! Marcaste "${word}" correctamente.`);
+               updateBingoStars();
+               setTimeout(() => {
+                   bingoBoard[index].element.classList.remove('correct');
+                   bingoBoard[index].element.classList.add('marked');
+                   document.getElementById('next-bingo-btn').style.display = 'inline-block';
+               }, 1500);
+           } else {
+               bingoBoard[index].element.classList.add('wrong');
+               showCelebration('🤔 Intenta de nuevo', `Esa no es la palabra correcta. Escucha otra vez.`);
+               setTimeout(() => {
+                   bingoBoard[index].element.classList.remove('wrong');
+               }, 1000);
+           }
+           updateBingoDisplay();
+       }
+       function nextBingoRound() {
+           currentLevel++;
+           if (currentLevel <= maxQuestions) {
+               loadBingoRound();
+           } else {
+               showCelebration('🎉 ¡Bingo Completado!', `¡Terminaste el Bingo! Puntuación: ${currentScore}/${maxQuestions * 15}`);
+           }
+       }
+       function updateBingoDisplay() {
+           document.getElementById('bingo-score').textContent = `Puntuación: ${currentScore}`;
+           document.getElementById('bingo-level').textContent = `Ronda: ${currentLevel}/${maxQuestions}`;
+       }
+       function updateBingoStars() {
+           const stars = document.querySelectorAll('#bingo-stars .star');
+           const starIndex = Math.floor((currentLevel - 1) / 3);
+           if (starIndex < stars.length) {
+               stars[starIndex].classList.add('earned');
+           }
+       }
+       // Funciones de Diálogos
+       function loadDialogue() {
+           const data = dialoguesData[currentLevel - 1];
+           const sceneEl = document.getElementById('dialogue-scene');
+           const questionEl = document.getElementById('dialogues-question');
+           const optionsEl = document.getElementById('dialogues-options');
+           // Cargar escena del diálogo
+           sceneEl.innerHTML = '';
+           data.scene.forEach(character => {
+               const charDiv = document.createElement('div');
+               charDiv.className = 'character';
+               charDiv.innerHTML = `
+<div class="character-avatar">${character.avatar}</div>
+<div class="character-name">${character.name}</div>
+<div class="speech-bubble">${character.speech}</div>
+               `;
+               sceneEl.appendChild(charDiv);
+           });
+           questionEl.textContent = data.question;
+           // Cargar opciones
+           optionsEl.innerHTML = '';
+           data.options.forEach((option, index) => {
+               const btn = document.createElement('button');
+               btn.className = 'option-item';
+               btn.textContent = option;
+               btn.onclick = () => selectDialogueAnswer(index, data.correct);
+               optionsEl.appendChild(btn);
+           });
+           updateDialoguesDisplay();
+           answeredCorrectly = false;
+           document.getElementById('next-dialogues-btn').style.display = 'none';
+       }
+       function selectDialogueAnswer(selected, correct) {
+           if (answeredCorrectly) return;
+           const options = document.querySelectorAll('#dialogues-options .option-item');
+           if (selected === correct) {
+               options[selected].classList.add('correct');
+               currentScore += 15;
+               answeredCorrectly = true;
+               showCelebration('🎉 ¡Correcto!', '¡Entendiste el diálogo perfectamente!');
+               updateDialoguesStars();
+               setTimeout(() => {
+                   document.getElementById('next-dialogues-btn').style.display = 'inline-block';
+               }, 1500);
+           } else {
+               options[selected].classList.add('wrong');
+               options[correct].classList.add('correct');
+               showCelebration('🤔 Lee de nuevo', 'La respuesta correcta está marcada en verde.');
+               setTimeout(() => {
+                   document.getElementById('next-dialogues-btn').style.display = 'inline-block';
+               }, 2000);
+           }
+           updateDialoguesDisplay();
+       }
+       function nextDialogue() {
+           currentLevel++;
+           if (currentLevel <= dialoguesData.length) {
+               loadDialogue();
+           } else {
+               showCelebration('🎉 ¡Diálogos Completados!', `¡Terminaste los Mini Diálogos! Puntuación: ${currentScore}/${dialoguesData.length * 15}`);
+           }
+       }
+       function updateDialoguesDisplay() {
+           document.getElementById('dialogues-score').textContent = `Puntuación: ${currentScore}`;
+           document.getElementById('dialogues-level').textContent = `Diálogo: ${currentLevel}/${dialoguesData.length}`;
+       }
+       function updateDialoguesStars() {
+           const stars = document.querySelectorAll('#dialogues-stars .star');
+           const starIndex = Math.floor((currentLevel - 1) / 2);
+           if (starIndex < stars.length) {
+               stars[starIndex].classList.add('earned');
+           }
+       }
+       // Funciones de Lectura
+       function loadReading() {
+           const data = readingData[currentLevel - 1];
+           const textEl = document.getElementById('reading-text');
+           const questionEl = document.getElementById('reading-question');
+           const optionsEl = document.getElementById('reading-options');
+           textEl.textContent = data.text;
+           questionEl.textContent = data.question;
+           optionsEl.innerHTML = '';
+           data.options.forEach((option, index) => {
+               const btn = document.createElement('button');
+               btn.className = 'option-item';
+               btn.textContent = option;
+               btn.onclick = () => selectReadingAnswer(index, data.correct);
+               optionsEl.appendChild(btn);
+           });
+           updateReadingDisplay();
+           answeredCorrectly = false;
+           document.getElementById('next-reading-btn').style.display = 'none';
+       }
+       function selectReadingAnswer(selected, correct) {
+           if (answeredCorrectly) return;
+           const options = document.querySelectorAll('#reading-options .option-item');
+           if (selected === correct) {
+               options[selected].classList.add('correct');
+               currentScore += 12;
+               answeredCorrectly = true;
+               showCelebration('🎉 ¡Correcto!', '¡Excelente comprensión de lectura!');
+               updateReadingStars();
+               setTimeout(() => {
+                   document.getElementById('next-reading-btn').style.display = 'inline-block';
+               }, 1500);
+           } else {
+               options[selected].classList.add('wrong');
+               options[correct].classList.add('correct');
+               showCelebration('🤔 Lee otra vez', 'La respuesta correcta está marcada en verde.');
+               setTimeout(() => {
+                   document.getElementById('next-reading-btn').style.display = 'inline-block';
+               }, 2000);
+           }
+           updateReadingDisplay();
+       }
+       function nextReading() {
+           currentLevel++;
+           if (currentLevel <= readingData.length) {
+               loadReading();
+           } else {
+               showCelebration('🎉 ¡Lectura Completada!', `¡Terminaste Lectura Comprensiva! Puntuación: ${currentScore}/${readingData.length * 12}`);
+           }
+       }
+       function updateReadingDisplay() {
+           document.getElementById('reading-score').textContent = `Puntuación: ${currentScore}`;
+           document.getElementById('reading-level').textContent = `Texto: ${currentLevel}/${readingData.length}`;
+       }
+       function updateReadingStars() {
+           const stars = document.querySelectorAll('#reading-stars .star');
+           const starIndex = Math.floor((currentLevel - 1) / 2);
+           if (starIndex < stars.length) {
+               stars[starIndex].classList.add('earned');
+           }
+       }
+       // Funciones de Matemáticas
+       function loadMath() {
+           const data = mathData[currentLevel - 1];
+           const questionEl = document.getElementById('math-question');
+           const optionsEl = document.getElementById('math-options');
+           questionEl.innerHTML = `<div style="font-size: 2.5rem; color: #00b894; margin: 20px 0;">${data.question}</div>`;
+           optionsEl.innerHTML = '';
+           data.options.forEach((option, index) => {
+               const btn = document.createElement('button');
+               btn.className = 'option-item';
+               btn.textContent = option;
+               btn.onclick = () => selectMathAnswer(index, data.correct);
+               optionsEl.appendChild(btn);
+           });
+           updateMathDisplay();
+           answeredCorrectly = false;
+           document.getElementById('next-math-btn').style.display = 'none';
+       }
+       function selectMathAnswer(selected, correct) {
+           if (answeredCorrectly) return;
+           const options = document.querySelectorAll('#math-options .option-item');
+           if (selected === correct) {
+               options[selected].classList.add('correct');
+               currentScore += 10;
+               answeredCorrectly = true;
+               showCelebration('🎉 ¡Correcto!', '¡Excelente cálculo matemático!');
+               updateMathStars();
+               setTimeout(() => {
+                   document.getElementById('next-math-btn').style.display = 'inline-block';
+               }, 1500);
+           } else {
+               options[selected].classList.add('wrong');
+               options[correct].classList.add('correct');
+               showCelebration('🤔 Intenta de nuevo', 'La respuesta correcta está marcada en verde.');
+               setTimeout(() => {
+                   document.getElementById('next-math-btn').style.display = 'inline-block';
+               }, 2000);
+           }
+           updateMathDisplay();
+       }
+       function nextMath() {
+           currentLevel++;
+           if (currentLevel <= mathData.length) {
+               loadMath();
+           } else {
+               showCelebration('🎉 ¡Matemáticas Completadas!', `¡Terminaste Matemáticas Básicas! Puntuación: ${currentScore}/${mathData.length * 10}`);
+           }
+       }
+       function updateMathDisplay() {
+           document.getElementById('math-score').textContent = `Puntuación: ${currentScore}`;
+           document.getElementById('math-level').textContent = `Problema: ${currentLevel}/${mathData.length}`;
+       }
+       function updateMathStars() {
+           const stars = document.querySelectorAll('#math-stars .star');
+           const starIndex = Math.floor((currentLevel - 1) / 2);
+           if (starIndex < stars.length) {
+               stars[starIndex].classList.add('earned');
+           }
+       }
+       // Funciones de celebración
+       function showCelebration(title, message) {
+           document.getElementById('celebration-title').textContent = title;
+           document.getElementById('celebration-message').textContent = message;
+           document.getElementById('celebration').style.display = 'flex';
+       }
+       function hideCelebration() {
+           document.getElementById('celebration').style.display = 'none';
+       }
+</script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'984e27a9b1b2116e',t:'MTc1ODg0MTQwNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

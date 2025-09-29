@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Centro de Exámenes Educativos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease infinite;
+            padding: 50px 30px;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 2;
+        }
+
+        .header p {
+            font-size: 1.6rem;
+            opacity: 0.95;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header-icons {
+            font-size: 2.5rem;
+            margin-top: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .main-content {
+            padding: 60px 40px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .intro-section {
+            text-align: center;
+            margin-bottom: 60px;
+            padding: 40px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .intro-section h2 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .intro-section p {
+            color: #7f8c8d;
+            font-size: 1.3rem;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .subjects-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .subject-section {
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .subject-section:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+        }
+
+        .subject-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            border-radius: 25px 25px 0 0;
+        }
+
+        .subject-section.math::before {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+        }
+
+        .subject-section.english::before {
+            background: linear-gradient(45deg, #4834d4, #686de0);
+        }
+
+        .subject-section.language::before {
+            background: linear-gradient(45deg, #00d2d3, #54a0ff);
+        }
+
+        .subject-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .subject-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            animation: bounce 2s infinite;
+        }
+
+        .subject-title {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .subject-title.math {
+            color: #e74c3c;
+        }
+
+        .subject-title.english {
+            color: #5f27cd;
+        }
+
+        .subject-title.language {
+            color: #0abde3;
+        }
+
+        .subject-description {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+
+        .exam-levels {
+            display: grid;
+            gap: 20px;
+        }
+
+        .exam-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 20px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .exam-card:hover {
+            transform: translateX(10px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .exam-card.math:hover {
+            border-color: #e74c3c;
+            background: linear-gradient(135deg, #ffebee, #ffcdd2);
+        }
+
+        .exam-card.english:hover {
+            border-color: #5f27cd;
+            background: linear-gradient(135deg, #f3e5f5, #e1bee7);
+        }
+
+        .exam-card.language:hover {
+            border-color: #0abde3;
+            background: linear-gradient(135deg, #e0f2f1, #b2dfdb);
+        }
+
+        .exam-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .exam-level {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .exam-age {
+            background: rgba(0,0,0,0.1);
+            padding: 8px 15px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .exam-skills {
+            color: #7f8c8d;
+            font-size: 1rem;
+            line-height: 1.4;
+            margin-bottom: 15px;
+        }
+
+        .exam-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: bold;
+            color: #3498db;
+        }
+
+        .exam-link .arrow {
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .exam-card:hover .arrow {
+            transform: translateX(5px);
+        }
+
+        .footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .footer h3 {
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+
+        .footer p {
+            opacity: 0.8;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+
+        /* Animaciones */
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-15px); }
+            60% { transform: translateY(-8px); }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 30px 20px;
+            }
+            
+            .subjects-container {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            
+            .subject-section {
+                padding: 30px 20px;
+            }
+            
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .header p {
+                font-size: 1.3rem;
+            }
+            
+            .exam-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .header {
+                padding: 30px 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .subjects-container {
+                gap: 20px;
+            }
+            
+            .subject-section {
+                padding: 25px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Centro de Exámenes Educativos 🎓</h1>
+            <p>Evaluaciones completas para el desarrollo académico</p>
+            <div class="header-icons">📚 🔢 🇬🇧 📖</div>
+        </div>
+
+        <div class="main-content">
+            <div class="intro-section">
+                <h2>🌟 Bienvenidos al Sistema de Evaluación 🌟</h2>
+                <p>
+                    Descubre el nivel académico de tus hijos con nuestros exámenes especializados. 
+                    Cada evaluación está diseñada por expertos para medir habilidades específicas 
+                    según la edad y desarrollo cognitivo. ¡Comienza el viaje educativo hoy!
+                </p>
+            </div>
+
+            <div class="stats-section">
+                <div class="stat-card">
+                    <div class="stat-number">9</div>
+                    <div class="stat-label">Exámenes Disponibles</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">3</div>
+                    <div class="stat-label">Materias Principales</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">3</div>
+                    <div class="stat-label">Niveles de Dificultad</div>
+                </div>
+            </div>
+
+            <div class="subjects-container">
+                <!-- Sección de Matemáticas -->
+                <div class="subject-section math">
+                    <div class="subject-header">
+                        <div class="subject-icon">🔢</div>
+                        <h2 class="subject-title math">Matemáticas</h2>
+                        <p class="subject-description">
+                            Evaluaciones numéricas, lógica matemática, operaciones básicas y avanzadas, 
+                            resolución de problemas y razonamiento cuantitativo.
+                        </p>
+                    </div>
+                    
+                    <div class="exam-levels">
+                        <a href="juegomat4a6.html" class="exam-card math">
+                            <div class="exam-header">
+                                <div class="exam-level">📊 Nivel Básico</div>
+                                <div class="exam-age">4-6 años</div>
+                            </div>
+                            <div class="exam-skills">
+                                • Sumas y restas simples<br>
+                                • Reconocimiento de números<br>
+                                • Formas geométricas básicas<br>
+                                • Conteo y secuencias
+                            </div>
+                            <div class="exam-link">
+                                <span>Comenzar Nivel Básico</span>
+                                <span class="arrow">→</span>
+                            </div>
+                        </a>
+
+                        <a href="juegomat6a8.html" class="exam-card math">
+                            <div class="exam-header">
+                                <div class="exam-level">📈 Nivel Intermedio</div>
+                                <div class="exam-age">6-8 años</div>
+                            </div>
+                            <div class="exam-skills">
+                                • Multiplicación y división<br>
+                                • Fracciones básicas<br>
+                                • Problemas de lógica<br>
+                                • Medidas y tiempo
+                            </div>
+                            <div class="exam-link">
+                                <span>Comenzar Nivel Intermedio</span>
+                                <span class="arrow">→</span>
+                            </div>
+                        </a>
+
+                        <a href="juegomat8a12.html" class="exam-card math">
+                            <div class="exam-header">
+                                <div class="exam-level">🎯 Nivel Avanzado</div>
+                                <div class="exam-age">8-12 años</div>
+                            </div>
+                            <div class="exam-skills">
+                                • Álgebra básica<br>
+                                • Geometría avanzada<br>
+                                • Ecuaciones simples<br>
+                                • Estadística básica
+                            </div>
+                            <div class="exam-link">
+                                <span>Comenzar Nivel Avanzado</span>
+                                <span class="arrow">→</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Sección de Inglés -->
+                <div class="subject-section english">
+                    <div class="subject-header">
+                        <div class="subject-icon">🇬🇧</div>
+                        <h2 class="subject-title english">Inglés</h2>
+                        <p class="subject-description">
+                            Evaluaciones de vocabulario, gramática, comprensión auditiva, 
+                            expresión oral y escrita en el idioma inglés.
+                        </p>
+                    </div>
+                    
+                    <div class="exam-levels">
+                        <a href="juegoing4a6.html" class="exam-card english">
+                            <div class="exam-header">
+                                <div class="exam-level">🌱 Nivel Básico</div>
+                                <div class="exam-age">4-6 años</div>
+                            </div>
+                            <div class="exam-skills">
+                                • Vocabulario básico<br>
+                                • Colores y números<br>
+                                • Saludos simples<br>
+                                • Animales y familia
+                            </div>
+                            <div class="exam-link">
+                                <span>Comenzar Nivel Básico</span>
+                                <span class="arrow">→</span>
+                            </div>
+                        </a>
+
+                        <a href="juegoing6a8.html" class="exam-card english">
+                            <div class="exam-header">
+                                <div class="exam-level">🌿 Nivel Intermedio</div>
+                                <div class="exam-age">6-8 años</div>
+                            </div>
+                            <div class="exam-skills">
+                                • Gramática básica<br>
+                                • Conversaciones simples<br>
+                                • Lectura comprensiva<br>
+                                • Verbos y tiempos
+                            </div>
+                            <div class="exam-link">
+                                <span>Comenzar Nivel Intermedio</span>
+                                <span class="arrow">→</span>
+                            </div>
+                        </a>
+
+                        <a href="juegoingle8a12.html" class="exam-card english">
+                            <div class="exam-header">
+                                <div class="exam-level">🌳 Nivel Avanzado</div>
+                                <div class="exam-age">8-12 años</div>
+                            </div>
+                            <div class="exam-skills">
+                                • Gramática compleja<br>
+                                • Escritura creativa<br>
+                                • Comprensión avanzada<br>
+                                • Expresión fluida
+                            </div>
+                            <div class="exam-link">
+                                <span>Comenzar Nivel Avanzado</span>
+                                <span class="arrow">→</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Sección de Lenguaje -->
+                <div class="subject-section language">
+                    <div class="subject-header">
+                        <div class="subject-icon">📖</div>
+                        <h2 class="subject-title language">Lenguaje</h2>
+                        <p class="subject-description">
+                            Evaluaciones de comprensión lectora, gramática española, 
+                            ortografía, redacción y expresión verbal.
+                        </p>
+                    </div>
+                    
+                    <div class="exam-levels">
+                        <a href="juegolen4a6.html" class="exam-card language">
+                            <div class="exam-header">
+                                <div class="exam-level">📝 Nivel Básico</div>
+                                <div class="exam-age">4-6 años</div>
+                            </div>
+                            <div class="exam-skills">
+                                • Lectura de palabras<br>
+                                • Sopa de letras<br>
+                                • Ordenar historias<br>
+                                • Comprensión simple
+                            </div>
+                            <div class="exam-link">
+                                <span>Comenzar Nivel Básico</span>
+                                <span class="arrow">→</span>
+                            </div>
+                        </a>
+
+                        <a href="juegolen6a8.html" class="exam-card language">
+                            <div class="exam-header">
+                                <div class="exam-level">📚 Nivel Intermedio</div>
+                                <div class="exam-age">6-8 años</div>
+                            </div>
+                            <div class="exam-skills">
+                                • Comprensión lectora<br>
+                                • Gramática básica<br>
+                                • Ortografía<br>
+                                • Redacción simple
+                            </div>
+                            <div class="exam-link">
+                                <span>Comenzar Nivel Intermedio</span>
+                                <span class="arrow">→</span>
+                            </div>
+                        </a>
+
+                        <a href="juegolen8a12.html" class="exam-card language">
+                            <div class="exam-header">
+                                <div class="exam-level">📖 Nivel Avanzado</div>
+                                <div class="exam-age">8-12 años</div>
+                            </div>
+                            <div class="exam-skills">
+                                • Análisis de textos<br>
+                                • Gramática avanzada<br>
+                                • Escritura creativa<br>
+                                • Expresión oral
+                            </div>
+                            <div class="exam-link">
+                                <span>Comenzar Nivel Avanzado</span>
+                                <span class="arrow">→</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <h3>🎓 Centro de Excelencia Educativa</h3>
+            <p>
+                Comprometidos con el desarrollo integral de nuestros estudiantes. 
+                Cada examen está diseñado para identificar fortalezas y áreas de mejora, 
+                proporcionando una base sólida para el crecimiento académico continuo.
+            </p>
+        </div>
+    </div>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'986b879064eeb427',t:'MTc1OTE0OTQyMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

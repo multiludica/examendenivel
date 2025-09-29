@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen de Nivel - Detective y Cómic</title>
+<style>
+       * {
+           margin: 0;
+           padding: 0;
+           box-sizing: border-box;
+       }
+       body {
+           font-family: 'Comic Sans MS', cursive, sans-serif;
+           background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+           min-height: 100vh;
+           padding: 20px;
+       }
+       .container {
+           max-width: 1400px;
+           margin: 0 auto;
+           background: white;
+           border-radius: 25px;
+           box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+           overflow: hidden;
+       }
+       .header {
+           background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+           padding: 30px;
+           text-align: center;
+           color: white;
+       }
+       .header h1 {
+           font-size: 2.5rem;
+           margin-bottom: 10px;
+           text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+       }
+       .main-content {
+           padding: 40px;
+       }
+       .game-selector {
+           display: grid;
+           grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+           gap: 30px;
+           margin-bottom: 40px;
+       }
+       .game-card {
+           background: linear-gradient(135deg, #667eea, #764ba2);
+           border-radius: 20px;
+           padding: 40px;
+           text-align: center;
+           color: white;
+           cursor: pointer;
+           transition: transform 0.3s ease, box-shadow 0.3s ease;
+           border: none;
+           font-family: inherit;
+       }
+       .game-card:hover {
+           transform: translateY(-10px) scale(1.02);
+           box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+       }
+       .game-card.detective {
+           background: linear-gradient(135deg, #ffecd2, #fcb69f);
+           color: #8b4513;
+       }
+       .game-card.comic {
+           background: linear-gradient(135deg, #a8edea, #fed6e3);
+           color: #2c3e50;
+       }
+       .game-icon {
+           font-size: 4rem;
+           margin-bottom: 20px;
+           animation: bounce 2s infinite;
+       }
+       .game-title {
+           font-size: 1.8rem;
+           margin-bottom: 15px;
+           font-weight: bold;
+       }
+       .game-description {
+           font-size: 1.1rem;
+           opacity: 0.9;
+       }
+       /* Juego Detective de Errores */
+       .detective-game {
+           display: none;
+       }
+       .detective-container {
+           background: linear-gradient(135deg, #ffecd2, #fcb69f);
+           border-radius: 20px;
+           padding: 30px;
+           margin: 20px 0;
+       }
+       .case-file {
+           background: white;
+           border-radius: 15px;
+           padding: 25px;
+           margin: 20px 0;
+           box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+           border-left: 5px solid #ff6b6b;
+       }
+       .case-title {
+           font-size: 1.5rem;
+           color: #2c3e50;
+           margin-bottom: 15px;
+           display: flex;
+           align-items: center;
+           gap: 10px;
+       }
+       .case-content {
+           font-size: 1.2rem;
+           line-height: 1.6;
+           color: #34495e;
+           margin-bottom: 20px;
+       }
+       .error-text {
+           background: #fff3cd;
+           border: 2px dashed #ffc107;
+           padding: 3px 8px;
+           border-radius: 5px;
+           cursor: pointer;
+           transition: all 0.3s ease;
+           display: inline;
+       }
+       .error-text:hover {
+           background: #ffeaa7;
+           transform: scale(1.05);
+       }
+       .error-text.found {
+           background: #d4edda;
+           border-color: #28a745;
+           color: #155724;
+       }
+       .error-text.wrong {
+           background: #f8d7da;
+           border-color: #dc3545;
+           animation: shake 0.5s ease;
+       }
+       .detective-tools {
+           display: flex;
+           gap: 15px;
+           margin: 20px 0;
+           flex-wrap: wrap;
+       }
+       .tool-btn {
+           background: linear-gradient(45deg, #667eea, #764ba2);
+           color: white;
+           border: none;
+           border-radius: 15px;
+           padding: 10px 20px;
+           font-size: 1rem;
+           cursor: pointer;
+           transition: all 0.3s ease;
+           font-family: inherit;
+       }
+       .tool-btn:hover {
+           transform: translateY(-2px);
+           box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+       }
+       .magnifying-glass {
+           position: fixed;
+           width: 100px;
+           height: 100px;
+           border: 3px solid #ffc107;
+           border-radius: 50%;
+           background: rgba(255, 193, 7, 0.2);
+           pointer-events: none;
+           z-index: 1000;
+           display: none;
+       }
+       /* Juego Crea tu Cómic */
+       .comic-game {
+           display: none;
+       }
+       .comic-creator {
+           background: linear-gradient(135deg, #a8edea, #fed6e3);
+           border-radius: 20px;
+           padding: 30px;
+           margin: 20px 0;
+       }
+       .comic-strip {
+           display: grid;
+           grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+           gap: 20px;
+           margin: 20px 0;
+       }
+       .comic-panel {
+           background: white;
+           border: 3px solid #2c3e50;
+           border-radius: 15px;
+           padding: 20px;
+           min-height: 300px;
+           position: relative;
+           box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+       }
+       .panel-number {
+           position: absolute;
+           top: -15px;
+           left: 15px;
+           background: #ff6b6b;
+           color: white;
+           width: 30px;
+           height: 30px;
+           border-radius: 50%;
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           font-weight: bold;
+       }
+       .character-area {
+           height: 150px;
+           background: #f8f9fa;
+           border: 2px dashed #dee2e6;
+           border-radius: 10px;
+           margin-bottom: 15px;
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           cursor: pointer;
+           transition: all 0.3s ease;
+           position: relative;
+       }
+       .character-area:hover {
+           background: #e9ecef;
+           border-color: #adb5bd;
+       }
+       .character-area.has-character {
+           background: white;
+           border-color: #28a745;
+       }
+       .character-display {
+           font-size: 4rem;
+           animation: bounce 1s infinite;
+       }
+       .dialogue-bubble {
+           background: white;
+           border: 2px solid #2c3e50;
+           border-radius: 20px;
+           padding: 15px;
+           position: relative;
+           margin-top: 10px;
+       }
+       .dialogue-bubble::before {
+           content: '';
+           position: absolute;
+           bottom: -10px;
+           left: 30px;
+           width: 0;
+           height: 0;
+           border-left: 10px solid transparent;
+           border-right: 10px solid transparent;
+           border-top: 10px solid #2c3e50;
+       }
+       .dialogue-input {
+           width: 100%;
+           border: none;
+           outline: none;
+           font-family: inherit;
+           font-size: 1rem;
+           resize: none;
+           background: transparent;
+       }
+       .character-selector {
+           display: grid;
+           grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+           gap: 10px;
+           margin: 20px 0;
+           background: white;
+           padding: 20px;
+           border-radius: 15px;
+           box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+       }
+       .character-option {
+           background: #f8f9fa;
+           border: 2px solid #dee2e6;
+           border-radius: 10px;
+           padding: 15px;
+           text-align: center;
+           cursor: pointer;
+           transition: all 0.3s ease;
+           font-size: 2rem;
+       }
+       .character-option:hover {
+           background: #e9ecef;
+           border-color: #adb5bd;
+           transform: scale(1.1);
+       }
+       .character-option.selected {
+           background: #d4edda;
+           border-color: #28a745;
+       }
+       .controls {
+           display: flex;
+           justify-content: center;
+           gap: 20px;
+           margin: 30px 0;
+           flex-wrap: wrap;
+       }
+       .btn {
+           background: linear-gradient(45deg, #667eea, #764ba2);
+           color: white;
+           border: none;
+           border-radius: 25px;
+           padding: 15px 30px;
+           font-size: 1.1rem;
+           font-weight: bold;
+           cursor: pointer;
+           transition: all 0.3s ease;
+           font-family: inherit;
+           box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+       }
+       .btn:hover {
+           transform: translateY(-3px);
+           box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+       }
+       .btn.back {
+           background: linear-gradient(45deg, #6c757d, #495057);
+       }
+       .btn.success {
+           background: linear-gradient(45deg, #28a745, #20c997);
+       }
+       .btn.primary {
+           background: linear-gradient(45deg, #007bff, #0056b3);
+       }
+       .btn.warning {
+           background: linear-gradient(45deg, #ffc107, #ff8f00);
+           color: #2c3e50;
+       }
+       .score-display {
+           text-align: center;
+           font-size: 1.5rem;
+           color: #2c3e50;
+           margin: 20px 0;
+           background: #f8f9fa;
+           padding: 20px;
+           border-radius: 15px;
+           box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+       }
+       .progress-stars {
+           display: flex;
+           justify-content: center;
+           gap: 10px;
+           margin: 20px 0;
+       }
+       .star {
+           font-size: 2rem;
+           color: #ffc107;
+           transition: all 0.3s ease;
+       }
+       .star.earned {
+           animation: starEarn 0.8s ease;
+       }
+       .celebration {
+           display: none;
+           position: fixed;
+           top: 0;
+           left: 0;
+           width: 100%;
+           height: 100%;
+           background: rgba(0,0,0,0.8);
+           z-index: 1000;
+           justify-content: center;
+           align-items: center;
+       }
+       .celebration-content {
+           background: white;
+           padding: 50px;
+           border-radius: 25px;
+           text-align: center;
+           animation: bounce 0.5s ease;
+           box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+           max-width: 500px;
+       }
+       .celebration-content h2 {
+           color: #28a745;
+           margin-bottom: 20px;
+           font-size: 2.5rem;
+       }
+       .celebration-content p {
+           color: #6c757d;
+           font-size: 1.3rem;
+           margin-bottom: 30px;
+       }
+       /* Animaciones */
+       @keyframes bounce {
+           0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+           40% { transform: translateY(-20px); }
+           60% { transform: translateY(-10px); }
+       }
+       @keyframes shake {
+           0%, 100% { transform: translateX(0); }
+           25% { transform: translateX(-5px); }
+           75% { transform: translateX(5px); }
+       }
+       @keyframes starEarn {
+           0% { transform: scale(0) rotate(0deg); }
+           50% { transform: scale(1.5) rotate(180deg); }
+           100% { transform: scale(1) rotate(360deg); }
+       }
+       @keyframes pulse {
+           0% { transform: scale(1); }
+           50% { transform: scale(1.05); }
+           100% { transform: scale(1); }
+       }
+       @media (max-width: 768px) {
+           .main-content {
+               padding: 20px;
+           }
+           .comic-strip {
+               grid-template-columns: 1fr;
+           }
+           .character-selector {
+               grid-template-columns: repeat(4, 1fr);
+           }
+           .detective-tools {
+               justify-content: center;
+           }
+       }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+<h1>🔍 Examen de Nivel Avanzado 🔍</h1>
+<p>Evalúa el nivel de aprendizaje de tu hijo de 8 a 12 años</p>
+</div>
+<div class="main-content">
+<!-- Selector de Exámenes -->
+<div id="game-selection">
+<div class="game-selector">
+<button class="game-card detective" onclick="startDetectiveGame()">
+<div class="game-icon">🕵️‍♂️🔍</div>
+<div class="game-title">Detective de Errores</div>
+<div class="game-description">Evalúa atención al detalle y pensamiento crítico</div>
+</button>
+<button class="game-card comic" onclick="startComicGame()">
+<div class="game-icon">📚✏️</div>
+<div class="game-title">Crea tu Cómic</div>
+<div class="game-description">Evalúa creatividad, narrativa y expresión escrita</div>
+</button>
+</div>
+</div>
+<!-- Examen Detective de Errores -->
+<div id="detective-game" class="detective-game">
+<h2 style="text-align: center; color: #8b4513; margin-bottom: 20px;">
+                   🕵️‍♂️ Detective de Errores 🕵️‍♂️
+</h2>
+<div class="score-display">
+<span id="detective-score">Puntuación: 0</span> |
+<span id="detective-level">Caso: 1/8</span> |
+<span id="errors-found">Errores encontrados: 0/3</span>
+<div class="progress-stars" id="detective-stars">
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+</div>
+</div>
+<div class="detective-container">
+<div class="detective-tools">
+<button class="tool-btn" onclick="toggleMagnifyingGlass()">🔍 Lupa</button>
+<button class="tool-btn" onclick="showHint()">💡 Pista</button>
+<button class="tool-btn" onclick="resetCase()">🔄 Reiniciar</button>
+</div>
+<div id="case-file" class="case-file">
+<!-- El contenido del caso se carga dinámicamente -->
+</div>
+</div>
+<div class="controls">
+<button class="btn back" onclick="goBackToSelection()">← Volver</button>
+<button class="btn success" onclick="checkDetectiveCase()">✓ Verificar Caso</button>
+<button class="btn" onclick="nextDetectiveCase()" id="next-detective-btn" style="display: none;">Siguiente Caso →</button>
+</div>
+</div>
+<!-- Examen Crea tu Cómic -->
+<div id="comic-game" class="comic-game">
+<h2 style="text-align: center; color: #2c3e50; margin-bottom: 20px;">
+                   📚 Crea tu Cómic 📚
+</h2>
+<div class="score-display">
+<span id="comic-score">Puntuación: 0</span> |
+<span id="comic-level">Historia: 1/5</span> |
+<span id="panels-completed">Paneles completados: 0/4</span>
+<div class="progress-stars" id="comic-stars">
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+<span class="star">⭐</span>
+</div>
+</div>
+<div class="comic-creator">
+<h3 style="text-align: center; margin-bottom: 20px; color: #2c3e50;" id="comic-theme">
+                       Tema: Una aventura en el espacio
+</h3>
+<div class="character-selector" id="character-selector">
+<div class="character-option" onclick="selectCharacter('👨‍🚀')">👨‍🚀</div>
+<div class="character-option" onclick="selectCharacter('👩‍🚀')">👩‍🚀</div>
+<div class="character-option" onclick="selectCharacter('🤖')">🤖</div>
+<div class="character-option" onclick="selectCharacter('👽')">👽</div>
+<div class="character-option" onclick="selectCharacter('🚀')">🚀</div>
+<div class="character-option" onclick="selectCharacter('🌟')">🌟</div>
+<div class="character-option" onclick="selectCharacter('🌍')">🌍</div>
+<div class="character-option" onclick="selectCharacter('☄️')">☄️</div>
+</div>
+<div class="comic-strip" id="comic-strip">
+<!-- Los paneles se generan dinámicamente -->
+</div>
+</div>
+<div class="controls">
+<button class="btn back" onclick="goBackToSelection()">← Volver</button>
+<button class="btn primary" onclick="previewComic()">👁️ Vista Previa</button>
+<button class="btn success" onclick="evaluateComic()">✓ Evaluar Cómic</button>
+<button class="btn" onclick="nextComicTheme()" id="next-comic-btn" style="display: none;">Siguiente Tema →</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Lupa -->
+<div id="magnifying-glass" class="magnifying-glass"></div>
+<!-- Celebración -->
+<div id="celebration" class="celebration">
+<div class="celebration-content">
+<h2 id="celebration-title">🎉 ¡Muy Bien! 🎉</h2>
+<p id="celebration-message">¡Excelente trabajo!</p>
+<button class="btn success" onclick="hideCelebration()">¡Continuar!</button>
+</div>
+</div>
+<script>
+       // Variables globales
+       let detectiveScore = 0;
+       let detectiveLevel = 1;
+       let comicScore = 0;
+       let comicLevel = 1;
+       let errorsFound = 0;
+       let totalErrors = 0;
+       let selectedCharacter = '';
+       let currentActivePanel = null;
+       let magnifyingActive = false;
+       let panelsCompleted = 0;
+       // Casos de detective
+       const detectiveCases = [
+           {
+               title: "🏫 El Misterio de la Escuela",
+               content: "En la escuela había <span class='error-text' data-error='true'>30</span> estudiantes en el salón. La maestra dijo que <span class='error-text' data-error='true'>2 + 2 = 5</span>. Durante el recreo, los niños jugaron <span class='error-text' data-error='false'>fútbol</span> en el patio. El director anunció que las <span class='error-text' data-error='true'>vacaciones de verano duran 3 meses</span>.",
+               errors: ["30 estudiantes (muy pocos para un salón)", "2 + 2 = 5 (debería ser 4)", "vacaciones de verano duran 3 meses (son aproximadamente 2 meses)"],
+               hint: "Busca errores matemáticos y de información escolar"
+           },
+           {
+               title: "🌍 Aventura Geográfica",
+               content: "María viajó a <span class='error-text' data-error='true'>París, la capital de Italia</span>. Allí vio la <span class='error-text' data-error='false'>Torre Eiffel</span> y comió <span class='error-text' data-error='false'>croissants</span>. El clima era <span class='error-text' data-error='true'>tropical con 40°C en invierno</span>. También visitó el <span class='error-text' data-error='true'>desierto del Sahara en Francia</span>.",
+               errors: ["París es la capital de Francia, no Italia", "40°C en invierno en París es imposible", "El desierto del Sahara no está en Francia"],
+               hint: "Revisa las capitales de países y ubicaciones geográficas"
+           },
+           {
+               title: "🦁 Safari Animal",
+               content: "En el safari vimos <span class='error-text' data-error='true'>pingüinos en la sabana africana</span>. Los <span class='error-text' data-error='false'>leones</span> cazaban en manada. Un <span class='error-text' data-error='true'>elefante volaba</span> sobre los árboles. Las <span class='error-text' data-error='true'>jirafas nadaban</span> en el río junto a los cocodrilos.",
+               errors: ["Los pingüinos viven en zonas frías, no en África", "Los elefantes no pueden volar", "Las jirafas no nadan"],
+               hint: "Piensa en los hábitats naturales de los animales"
+           },
+           {
+               title: "🍎 La Cocina Mágica",
+               content: "Para hacer una torta necesitamos <span class='error-text' data-error='true'>sal en lugar de azúcar</span>. Mezclamos los ingredientes y los <span class='error-text' data-error='true'>congelamos en el horno</span>. La receta dice cocinar por <span class='error-text' data-error='true'>5 horas a 500°C</span>. Al final decoramos con <span class='error-text' data-error='false'>fresas</span>.",
+               errors: ["Las tortas llevan azúcar, no sal", "En el horno se hornea, no se congela", "500°C es demasiado caliente para cocinar"],
+               hint: "Revisa los procesos de cocina y temperaturas normales"
+           },
+           {
+               title: "🚗 Viaje en el Tiempo",
+               content: "En 1800, las personas viajaban en <span class='error-text' data-error='true'>automóviles</span> por las ciudades. Usaban <span class='error-text' data-error='true'>teléfonos celulares</span> para comunicarse. Los niños jugaban <span class='error-text' data-error='false'>con pelotas</span> en los parques. Las casas tenían <span class='error-text' data-error='true'>electricidad y televisores</span>.",
+               errors: ["Los automóviles se inventaron después de 1800", "Los teléfonos celulares son del siglo XX", "La electricidad doméstica llegó después de 1800"],
+               hint: "Piensa en qué inventos existían en el año 1800"
+           },
+           {
+               title: "🌊 Aventura Marina",
+               content: "Los <span class='error-text' data-error='true'>peces respiran aire</span> como los humanos. En el océano viven <span class='error-text' data-error='false'>ballenas</span> y <span class='error-text' data-error='false'>delfines</span>. Los <span class='error-text' data-error='true'>tiburones son vegetarianos</span>. El agua del mar es <span class='error-text' data-error='true'>dulce</span> como la de los ríos.",
+               errors: ["Los peces respiran a través de branquias, no aire", "Los tiburones son carnívoros", "El agua del mar es salada"],
+               hint: "Revisa cómo respiran los animales marinos y qué comen"
+           },
+           {
+               title: "🌱 El Jardín Extraño",
+               content: "Las plantas crecen mejor <span class='error-text' data-error='true'>sin luz solar</span>. Las <span class='error-text' data-error='false'>flores</span> necesitan agua para vivir. Los <span class='error-text' data-error='true'>árboles crecen hacia abajo</span> buscando el cielo. Las <span class='error-text' data-error='true'>rosas son azules</span> naturalmente.",
+               errors: ["Las plantas necesitan luz solar para la fotosíntesis", "Los árboles crecen hacia arriba", "Las rosas naturales no son azules"],
+               hint: "Piensa en cómo crecen las plantas y sus colores naturales"
+           },
+           {
+               title: "🎪 El Circo Imposible",
+               content: "En el circo, los <span class='error-text' data-error='true'>elefantes volaban sin alas</span>. Los payasos hacían reír con <span class='error-text' data-error='false'>chistes</span>. El <span class='error-text' data-error='true'>domador entrenaba peces dorados</span>. Los <span class='error-text' data-error='true'>trapecistas actuaban bajo el agua</span>.",
+               errors: ["Los elefantes no pueden volar", "Los domadores entrenan animales grandes, no peces", "Los trapecistas actúan en el aire, no bajo el agua"],
+               hint: "Piensa en qué es posible y qué no en un circo real"
+           }
+       ];
+       // Temas de cómic
+       const comicThemes = [
+           {
+               title: "Una aventura en el espacio",
+               characters: ['👨‍🚀', '👩‍🚀', '🤖', '👽', '🚀', '🌟', '🌍', '☄️'],
+               prompts: [
+                   "¿Cómo comienza tu aventura espacial?",
+                   "¿Qué problema encuentran en el espacio?",
+                   "¿Cómo resuelven el problema?",
+                   "¿Cómo termina la aventura?"
+               ]
+           },
+           {
+               title: "El reino de los animales",
+               characters: ['🦁', '🐘', '🦒', '🐵', '🦜', '🐸', '🦋', '🐝'],
+               prompts: [
+                   "¿Quién es el protagonista animal?",
+                   "¿Qué aventura vive en la selva?",
+                   "¿Qué amigos encuentra en el camino?",
+                   "¿Cómo termina su historia?"
+               ]
+           },
+           {
+               title: "Superhéroes en la ciudad",
+               characters: ['🦸‍♂️', '🦸‍♀️', '🦹‍♂️', '🦹‍♀️', '💥', '⚡', '🏢', '🚁'],
+               prompts: [
+                   "¿Cuál es el superpoder del héroe?",
+                   "¿Qué villano amenaza la ciudad?",
+                   "¿Cómo lucha contra el mal?",
+                   "¿Cómo salva el día?"
+               ]
+           },
+           {
+               title: "Aventura pirata",
+               characters: ['🏴‍☠️', '⚓', '🗺️', '💎', '🦜', '🏝️', '⛵', '🌊'],
+               prompts: [
+                   "¿Cómo encuentra el mapa del tesoro?",
+                   "¿Qué peligros enfrenta en el mar?",
+                   "¿Dónde está escondido el tesoro?",
+                   "¿Qué hace con el tesoro?"
+               ]
+           },
+           {
+               title: "Mundo de fantasía",
+               characters: ['🧙‍♂️', '🧚‍♀️', '🐉', '🦄', '🏰', '⚔️', '🔮', '✨'],
+               prompts: [
+                   "¿Quién es el héroe mágico?",
+                   "¿Qué misión debe cumplir?",
+                   "¿Qué criaturas mágicas encuentra?",
+                   "¿Cómo usa la magia para triunfar?"
+               ]
+           }
+       ];
+       // Funciones del selector
+       function startDetectiveGame() {
+           document.getElementById('game-selection').style.display = 'none';
+           document.getElementById('detective-game').style.display = 'block';
+           initDetectiveGame();
+       }
+       function startComicGame() {
+           document.getElementById('game-selection').style.display = 'none';
+           document.getElementById('comic-game').style.display = 'block';
+           initComicGame();
+       }
+       function goBackToSelection() {
+           document.getElementById('detective-game').style.display = 'none';
+           document.getElementById('comic-game').style.display = 'none';
+           document.getElementById('game-selection').style.display = 'block';
+           magnifyingActive = false;
+           document.getElementById('magnifying-glass').style.display = 'none';
+       }
+       // Juego Detective de Errores
+       function initDetectiveGame() {
+           detectiveScore = 0;
+           detectiveLevel = 1;
+           errorsFound = 0;
+           loadDetectiveCase();
+           updateDetectiveDisplay();
+       }
+       function loadDetectiveCase() {
+           const case_data = detectiveCases[detectiveLevel - 1];
+           errorsFound = 0;
+           totalErrors = case_data.errors.length;
+           const caseFile = document.getElementById('case-file');
+           caseFile.innerHTML = `
+<div class="case-title">
+                   📋 ${case_data.title}
+</div>
+<div class="case-content">
+                   ${case_data.content}
+</div>
+<div style="background: #e3f2fd; padding: 15px; border-radius: 10px; margin-top: 15px;">
+<strong>🎯 Misión:</strong> Encuentra ${totalErrors} errores en este texto haciendo clic sobre ellos.
+</div>
+           `;
+           // Agregar eventos a los elementos con errores
+           document.querySelectorAll('.error-text').forEach(element => {
+               element.addEventListener('click', () => checkError(element));
+           });
+       }
+       function checkError(element) {
+           const isError = element.dataset.error === 'true';
+           if (isError && !element.classList.contains('found')) {
+               element.classList.add('found');
+               errorsFound++;
+               detectiveScore += 50;
+               showCelebration('🔍 ¡Error Encontrado!', '¡Excelente trabajo de detective!');
+               if (errorsFound >= totalErrors) {
+                   setTimeout(() => {
+                       updateDetectiveStars();
+                       showCelebration('🎉 ¡Caso Resuelto!', `¡Has encontrado todos los errores! Puntuación: +${totalErrors * 50}`);
+                       document.getElementById('next-detective-btn').style.display = 'inline-block';
+                   }, 1500);
+               }
+           } else if (!isError) {
+               element.classList.add('wrong');
+               setTimeout(() => element.classList.remove('wrong'), 500);
+               showCelebration('❌ No es un Error', 'Esa información es correcta. ¡Sigue buscando!');
+           }
+           updateDetectiveDisplay();
+       }
+       function toggleMagnifyingGlass() {
+           magnifyingActive = !magnifyingActive;
+           const glass = document.getElementById('magnifying-glass');
+           if (magnifyingActive) {
+               glass.style.display = 'block';
+               document.addEventListener('mousemove', moveMagnifyingGlass);
+               showCelebration('🔍 Lupa Activada', 'Mueve el cursor para usar la lupa');
+           } else {
+               glass.style.display = 'none';
+               document.removeEventListener('mousemove', moveMagnifyingGlass);
+           }
+       }
+       function moveMagnifyingGlass(e) {
+           const glass = document.getElementById('magnifying-glass');
+           glass.style.left = (e.clientX - 50) + 'px';
+           glass.style.top = (e.clientY - 50) + 'px';
+       }
+       function showHint() {
+           const case_data = detectiveCases[detectiveLevel - 1];
+           showCelebration('💡 Pista del Detective', case_data.hint);
+       }
+       function resetCase() {
+           document.querySelectorAll('.error-text').forEach(element => {
+               element.classList.remove('found', 'wrong');
+           });
+           errorsFound = 0;
+           updateDetectiveDisplay();
+           showCelebration('🔄 Caso Reiniciado', 'Puedes empezar de nuevo a buscar errores');
+       }
+       function checkDetectiveCase() {
+           if (errorsFound >= totalErrors) {
+               showCelebration('🎉 ¡Caso Completado!', `¡Excelente trabajo! Has encontrado ${errorsFound}/${totalErrors} errores.`);
+               document.getElementById('next-detective-btn').style.display = 'inline-block';
+           } else {
+               showCelebration('🔍 Sigue Investigando', `Has encontrado ${errorsFound}/${totalErrors} errores. ¡Continúa buscando!`);
+           }
+       }
+       function nextDetectiveCase() {
+           detectiveLevel++;
+           document.getElementById('next-detective-btn').style.display = 'none';
+           if (detectiveLevel <= detectiveCases.length) {
+               loadDetectiveCase();
+               updateDetectiveDisplay();
+           } else {
+               showCelebration('🎉 ¡Examen Completado!', `¡Has resuelto todos los casos! Puntuación final: ${detectiveScore}/${detectiveCases.length * 150}`);
+           }
+       }
+       function updateDetectiveDisplay() {
+           document.getElementById('detective-score').textContent = `Puntuación: ${detectiveScore}`;
+           document.getElementById('detective-level').textContent = `Caso: ${detectiveLevel}/${detectiveCases.length}`;
+           document.getElementById('errors-found').textContent = `Errores encontrados: ${errorsFound}/${totalErrors}`;
+       }
+       function updateDetectiveStars() {
+           const stars = document.querySelectorAll('#detective-stars .star');
+           const starIndex = Math.floor((detectiveLevel - 1) / 2);
+           if (starIndex < stars.length) {
+               stars[starIndex].classList.add('earned');
+           }
+       }
+       // Juego Crea tu Cómic
+       function initComicGame() {
+           comicScore = 0;
+           comicLevel = 1;
+           panelsCompleted = 0;
+           selectedCharacter = '';
+           loadComicTheme();
+           createComicPanels();
+           updateComicDisplay();
+       }
+       function loadComicTheme() {
+           const theme = comicThemes[comicLevel - 1];
+           document.getElementById('comic-theme').textContent = `Tema: ${theme.title}`;
+           // Actualizar selector de personajes
+           const selector = document.getElementById('character-selector');
+           selector.innerHTML = '';
+           theme.characters.forEach(char => {
+               const option = document.createElement('div');
+               option.className = 'character-option';
+               option.textContent = char;
+               option.onclick = () => selectCharacter(char);
+               selector.appendChild(option);
+           });
+       }
+       function createComicPanels() {
+           const theme = comicThemes[comicLevel - 1];
+           const strip = document.getElementById('comic-strip');
+           strip.innerHTML = '';
+           for (let i = 0; i < 4; i++) {
+               const panel = document.createElement('div');
+               panel.className = 'comic-panel';
+               panel.innerHTML = `
+<div class="panel-number">${i + 1}</div>
+<div class="character-area" onclick="addCharacterToPanel(this)">
+<span style="color: #6c757d; font-size: 1.2rem;">Haz clic para añadir personaje</span>
+</div>
+<div class="dialogue-bubble">
+<textarea class="dialogue-input" placeholder="${theme.prompts[i]}" rows="3"></textarea>
+</div>
+               `;
+               strip.appendChild(panel);
+           }
+       }
+       function selectCharacter(character) {
+           selectedCharacter = character;
+           // Actualizar selección visual
+           document.querySelectorAll('.character-option').forEach(option => {
+               option.classList.remove('selected');
+               if (option.textContent === character) {
+                   option.classList.add('selected');
+               }
+           });
+           showCelebration('✨ Personaje Seleccionado', `Has elegido: ${character}`);
+       }
+       function addCharacterToPanel(characterArea) {
+           if (selectedCharacter) {
+               characterArea.innerHTML = `<div class="character-display">${selectedCharacter}</div>`;
+               characterArea.classList.add('has-character');
+               // Verificar si el panel está completo
+               const panel = characterArea.closest('.comic-panel');
+               const dialogue = panel.querySelector('.dialogue-input').value.trim();
+               if (dialogue.length > 0) {
+                   checkPanelCompletion();
+               }
+           } else {
+               showCelebration('⚠️ Selecciona un Personaje', 'Primero elige un personaje de la lista');
+           }
+       }
+       function checkPanelCompletion() {
+           const panels = document.querySelectorAll('.comic-panel');
+           let completed = 0;
+           panels.forEach(panel => {
+               const hasCharacter = panel.querySelector('.character-area').classList.contains('has-character');
+               const hasDialogue = panel.querySelector('.dialogue-input').value.trim().length > 0;
+               if (hasCharacter && hasDialogue) {
+                   completed++;
+               }
+           });
+           panelsCompleted = completed;
+           updateComicDisplay();
+           if (completed === 4) {
+               comicScore += 100;
+               updateComicStars();
+               showCelebration('🎉 ¡Cómic Completado!', '¡Has creado una historia completa!');
+               document.getElementById('next-comic-btn').style.display = 'inline-block';
+           }
+       }
+       function previewComic() {
+           const panels = document.querySelectorAll('.comic-panel');
+           let story = '';
+           panels.forEach((panel, index) => {
+               const dialogue = panel.querySelector('.dialogue-input').value.trim();
+               if (dialogue) {
+                   story += `Panel ${index + 1}: ${dialogue}\n\n`;
+               }
+           });
+           if (story.trim()) {
+               showCelebration('👁️ Vista Previa', story || 'Tu historia aparecerá aquí cuando completes los paneles');
+           } else {
+               showCelebration('📝 Cómic Vacío', 'Añade personajes y diálogos para ver la vista previa');
+           }
+       }
+       function evaluateComic() {
+           let score = 0;
+           let feedback = [];
+           const panels = document.querySelectorAll('.comic-panel');
+           panels.forEach((panel, index) => {
+               const hasCharacter = panel.querySelector('.character-area').classList.contains('has-character');
+               const dialogue = panel.querySelector('.dialogue-input').value.trim();
+               if (hasCharacter) {
+                   score += 25;
+                   feedback.push(`✓ Panel ${index + 1}: Tiene personaje`);
+               }
+               if (dialogue.length > 10) {
+                   score += 25;
+                   feedback.push(`✓ Panel ${index + 1}: Diálogo completo`);
+               } else if (dialogue.length > 0) {
+                   score += 10;
+                   feedback.push(`~ Panel ${index + 1}: Diálogo corto`);
+               }
+           });
+           comicScore = Math.max(comicScore, score);
+           const message = `Puntuación: ${score}/200\n\n${feedback.join('\n')}`;
+           showCelebration('📊 Evaluación del Cómic', message);
+           updateComicDisplay();
+       }
+       function nextComicTheme() {
+           comicLevel++;
+           panelsCompleted = 0;
+           selectedCharacter = '';
+           document.getElementById('next-comic-btn').style.display = 'none';
+           if (comicLevel <= comicThemes.length) {
+               loadComicTheme();
+               createComicPanels();
+               updateComicDisplay();
+           } else {
+               showCelebration('🎉 ¡Examen Completado!', `¡Has creado historias para todos los temas! Puntuación final: ${comicScore}/${comicThemes.length * 100}`);
+           }
+       }
+       function updateComicDisplay() {
+           document.getElementById('comic-score').textContent = `Puntuación: ${comicScore}`;
+           document.getElementById('comic-level').textContent = `Historia: ${comicLevel}/${comicThemes.length}`;
+           document.getElementById('panels-completed').textContent = `Paneles completados: ${panelsCompleted}/4`;
+       }
+       function updateComicStars() {
+           const stars = document.querySelectorAll('#comic-stars .star');
+           if (comicLevel <= stars.length) {
+               stars[comicLevel - 1].classList.add('earned');
+           }
+       }
+       // Funciones de celebración
+       function showCelebration(title, message) {
+           document.getElementById('celebration-title').textContent = title;
+           document.getElementById('celebration-message').textContent = message;
+           document.getElementById('celebration').style.display = 'flex';
+       }
+       function hideCelebration() {
+           document.getElementById('celebration').style.display = 'none';
+       }
+       // Event listeners para el cómic
+       document.addEventListener('DOMContentLoaded', function() {
+           // Agregar event listeners para detectar cuando se completan los diálogos
+           document.addEventListener('input', function(e) {
+               if (e.target.classList.contains('dialogue-input')) {
+                   setTimeout(checkPanelCompletion, 100);
+               }
+           });
+       });
+</script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'984e02cd617e1165',t:'MTc1ODgzOTg5Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
